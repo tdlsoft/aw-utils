@@ -1,0 +1,783 @@
+[
+  {
+    "code": "ON-DT",
+    "name": "New client onboarding: Direct Tax",
+    "items": [
+      {
+        "key": "ON-DT",
+        "parentKey": null,
+        "title": "New client onboarding: Direct Tax",
+        "sequence": 0,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T1",
+        "parentKey": "ON-DT",
+        "title": "Lead & scoping",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T1.1",
+        "parentKey": "ON-DT.T1",
+        "title": "Record referral source and contact person",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T1.2",
+        "parentKey": "ON-DT.T1",
+        "title": "Identify services needed: ITR, advance tax, notices, advisory",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T1.3",
+        "parentKey": "ON-DT.T1",
+        "title": "Check if client already exists in another department",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T1.4",
+        "parentKey": "ON-DT.T1",
+        "title": "Share fee quote by email",
+        "sequence": 4,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T2",
+        "parentKey": "ON-DT",
+        "title": "Approval & engagement",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T2.1",
+        "parentKey": "ON-DT.T2",
+        "title": "Partner approves taking on client",
+        "sequence": 1,
+        "requiresApproval": true,
+        "approverRole": "PARTNER"
+      },
+      {
+        "key": "ON-DT.T2.2",
+        "parentKey": "ON-DT.T2",
+        "title": "Email confirmation of scope and fee",
+        "sequence": 2,
+        "requiresApproval": true,
+        "approverRole": "PARTNER"
+      },
+      {
+        "key": "ON-DT.T2.3",
+        "parentKey": "ON-DT.T2",
+        "title": "Team Leader notes client for allocation",
+        "sequence": 3,
+        "requiresApproval": true,
+        "approverRole": "PARTNER"
+      },
+      {
+        "key": "ON-DT.T3",
+        "parentKey": "ON-DT",
+        "title": "Collect KYC & tax documents",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T3.1",
+        "parentKey": "ON-DT.T3",
+        "title": "PAN, Aadhaar, address proof, bank details",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T3.2",
+        "parentKey": "ON-DT.T3",
+        "title": "Entity documents by type: HUF declaration, partnership deed, LLP agreement, MOA/AOA, trust deed",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T3.3",
+        "parentKey": "ON-DT.T3",
+        "title": "Foreign entities: passport, tax ID, TRC",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T3.4",
+        "parentKey": "ON-DT.T3",
+        "title": "Last 3 years ITR, computation and acknowledgements",
+        "sequence": 4,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T3.5",
+        "parentKey": "ON-DT.T3",
+        "title": "Open notices, pending proceedings and order copies",
+        "sequence": 5,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T3.6",
+        "parentKey": "ON-DT.T3",
+        "title": "E-filing portal login and DSC details",
+        "sequence": 6,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T4",
+        "parentKey": "ON-DT",
+        "title": "Verify",
+        "sequence": 4,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T4.1",
+        "parentKey": "ON-DT.T4",
+        "title": "Validate PAN and PAN-Aadhaar link",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T4.2",
+        "parentKey": "ON-DT.T4",
+        "title": "Match name, DOB, address across documents",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T4.3",
+        "parentKey": "ON-DT.T4",
+        "title": "Check portal access, pending e-proceedings and outstanding demands",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T4.4",
+        "parentKey": "ON-DT.T4",
+        "title": "Download AIS / 26AS for recent years",
+        "sequence": 4,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T5",
+        "parentKey": "ON-DT",
+        "title": "Create client profile & allocate",
+        "sequence": 5,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T5.1",
+        "parentKey": "ON-DT.T5",
+        "title": "Create client record in shared master",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T5.2",
+        "parentKey": "ON-DT.T5",
+        "title": "Create folder structure and naming convention",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T5.3",
+        "parentKey": "ON-DT.T5",
+        "title": "Team Leader assigns to Article / Associate in system",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T5.4",
+        "parentKey": "ON-DT.T5",
+        "title": "Store portal credentials in secure store",
+        "sequence": 4,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T5.5",
+        "parentKey": "ON-DT.T5",
+        "title": "Set client calendar: advance tax and ITR due dates",
+        "sequence": 5,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "ON-DT.T5.6",
+        "parentKey": "ON-DT.T5",
+        "title": "Send billing details to Accounts",
+        "sequence": 6,
+        "requiresApproval": false,
+        "approverRole": null
+      }
+    ],
+    "dependencies": []
+  },
+  {
+    "code": "S01",
+    "name": "Income tax return (ITR) filing: individuals, HUFs, non-audit business",
+    "items": [
+      {
+        "key": "S01",
+        "parentKey": null,
+        "title": "Income tax return (ITR) filing: individuals, HUFs, non-audit business",
+        "sequence": 0,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T1",
+        "parentKey": "S01",
+        "title": "Collect data & documents for the year",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T1.1",
+        "parentKey": "S01.T1",
+        "title": "Send year-wise document checklist",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T1.2",
+        "parentKey": "S01.T1",
+        "title": "Form 16 / 16A, salary slips, bank interest certificates",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T1.3",
+        "parentKey": "S01.T1",
+        "title": "Download AIS / TIS / Form 26AS (or 168 under new Act)",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T1.4",
+        "parentKey": "S01.T1",
+        "title": "Capital gains statements (shares, mutual funds, property)",
+        "sequence": 4,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T1.5",
+        "parentKey": "S01.T1",
+        "title": "Rent, home-loan and investment proofs (80C, 80D, NPS)",
+        "sequence": 5,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T1.6",
+        "parentKey": "S01.T1",
+        "title": "Foreign assets / foreign income details",
+        "sequence": 6,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T1.7",
+        "parentKey": "S01.T1",
+        "title": "Follow up on outstanding documents",
+        "sequence": 7,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T2",
+        "parentKey": "S01",
+        "title": "Verify documents",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T2.1",
+        "parentKey": "S01.T2",
+        "title": "Check completeness and legibility",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T2.2",
+        "parentKey": "S01.T2",
+        "title": "Reconcile AIS / 26AS with client data",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T2.3",
+        "parentKey": "S01.T2",
+        "title": "Raise queries on mismatches",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T3",
+        "parentKey": "S01",
+        "title": "Prepare working sheet & compute tax",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T3.1",
+        "parentKey": "S01.T3",
+        "title": "Record income by head: salary, house property, business, capital gains, other",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T3.2",
+        "parentKey": "S01.T3",
+        "title": "Record deductions and investments",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T3.3",
+        "parentKey": "S01.T3",
+        "title": "Compute tax; compare old vs new regime",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T3.4",
+        "parentKey": "S01.T3",
+        "title": "Apply TDS and advance tax credits; compute interest",
+        "sequence": 4,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T3.5",
+        "parentKey": "S01.T3",
+        "title": "Arrive at balance tax payable or refund",
+        "sequence": 5,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T4",
+        "parentKey": "S01",
+        "title": "Internal review",
+        "sequence": 4,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T4.1",
+        "parentKey": "S01.T4",
+        "title": "Review working sheet and computation",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T4.2",
+        "parentKey": "S01.T4",
+        "title": "Record review comments; preparer corrects",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T4.3",
+        "parentKey": "S01.T4",
+        "title": "Manager review for complex cases",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T5",
+        "parentKey": "S01",
+        "title": "Client confirmation",
+        "sequence": 5,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T5.1",
+        "parentKey": "S01.T5",
+        "title": "Share computation summary and draft with client",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T5.2",
+        "parentKey": "S01.T5",
+        "title": "Resolve client queries",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T5.3",
+        "parentKey": "S01.T5",
+        "title": "Obtain written (email) approval",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T5.4",
+        "parentKey": "S01.T5",
+        "title": "Client pays balance tax (challan) if due",
+        "sequence": 4,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T6",
+        "parentKey": "S01",
+        "title": "File & e-verify",
+        "sequence": 6,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T6.1",
+        "parentKey": "S01.T6",
+        "title": "Prepare and upload ITR on portal",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T6.2",
+        "parentKey": "S01.T6",
+        "title": "Client e-verifies (Aadhaar OTP / net banking)",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T6.3",
+        "parentKey": "S01.T6",
+        "title": "Download acknowledgement",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T6.4",
+        "parentKey": "S01.T6",
+        "title": "Record filing date in tracker",
+        "sequence": 4,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T7",
+        "parentKey": "S01",
+        "title": "Post-filing",
+        "sequence": 7,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T7.1",
+        "parentKey": "S01.T7",
+        "title": "Share ITR, computation and acknowledgement with client",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T7.2",
+        "parentKey": "S01.T7",
+        "title": "Store documents in client folder",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T7.3",
+        "parentKey": "S01.T7",
+        "title": "Raise billing request to Accounts",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S01.T7.4",
+        "parentKey": "S01.T7",
+        "title": "Track refund and intimation u/s 143(1); rectify if needed",
+        "sequence": 4,
+        "requiresApproval": false,
+        "approverRole": null
+      }
+    ],
+    "dependencies": []
+  },
+  {
+    "code": "S02",
+    "name": "ITR filing: tax-audit and transfer-pricing cases",
+    "items": [
+      {
+        "key": "S02",
+        "parentKey": null,
+        "title": "ITR filing: tax-audit and transfer-pricing cases",
+        "sequence": 0,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T1",
+        "parentKey": "S02",
+        "title": "Collect books & financials",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T1.1",
+        "parentKey": "S02.T1",
+        "title": "Trial balance, financial statements, ledgers",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T1.2",
+        "parentKey": "S02.T1",
+        "title": "Fixed asset register, loan and capital details",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T1.3",
+        "parentKey": "S02.T1",
+        "title": "Prior-year computation and carry-forward losses",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T2",
+        "parentKey": "S02",
+        "title": "Coordinate tax audit",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T2.1",
+        "parentKey": "S02.T2",
+        "title": "Confirm tax audit applicability and status",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T2.2",
+        "parentKey": "S02.T2",
+        "title": "Obtain signed tax audit report",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T2.3",
+        "parentKey": "S02.T2",
+        "title": "Map audit adjustments to computation",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T3",
+        "parentKey": "S02",
+        "title": "Transfer pricing (if applicable)",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T3.1",
+        "parentKey": "S02.T3",
+        "title": "Identify international / specified domestic transactions",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T3.2",
+        "parentKey": "S02.T3",
+        "title": "Prepare TP study and Form 3CEB",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T3.3",
+        "parentKey": "S02.T3",
+        "title": "Partner / accountant sign-off",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T4",
+        "parentKey": "S02",
+        "title": "Prepare computation",
+        "sequence": 4,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T4.1",
+        "parentKey": "S02.T4",
+        "title": "Business income computation; depreciation",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T4.2",
+        "parentKey": "S02.T4",
+        "title": "Disallowances (40A(3), 43B, 40(a)) and MAT / AMT",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T4.3",
+        "parentKey": "S02.T4",
+        "title": "Tax computation, credits and interest",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T5",
+        "parentKey": "S02",
+        "title": "Review",
+        "sequence": 5,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T5.1",
+        "parentKey": "S02.T5",
+        "title": "Senior review of computation and ITR",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T5.2",
+        "parentKey": "S02.T5",
+        "title": "Partner sign-off",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T6",
+        "parentKey": "S02",
+        "title": "Client approval",
+        "sequence": 6,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T6.1",
+        "parentKey": "S02.T6",
+        "title": "Share draft ITR and tax payable",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T6.2",
+        "parentKey": "S02.T6",
+        "title": "Obtain written approval",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T6.3",
+        "parentKey": "S02.T6",
+        "title": "Client pays balance tax",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T7",
+        "parentKey": "S02",
+        "title": "File & close",
+        "sequence": 7,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T7.1",
+        "parentKey": "S02.T7",
+        "title": "File ITR with DSC / EVC",
+        "sequence": 1,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T7.2",
+        "parentKey": "S02.T7",
+        "title": "Download acknowledgement",
+        "sequence": 2,
+        "requiresApproval": false,
+        "approverRole": null
+      },
+      {
+        "key": "S02.T7.3",
+        "parentKey": "S02.T7",
+        "title": "Share documents and raise billing",
+        "sequence": 3,
+        "requiresApproval": false,
+        "approverRole": null
+      }
+    ],
+    "dependencies": []
+  }
+]

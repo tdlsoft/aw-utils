@@ -1,0 +1,66 @@
+name: Publish GitHub Packages
+
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - 'logger/**'
+      - 'audit trail mvp/audit-trail-client/**'
+      - '.github/workflows/publish-packages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-logger:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: logger
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@varad3112'
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+      - name: Set GitHub Packages scope (@varad3112/logger)
+        run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.name='@varad3112/logger';p.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
+
+      - name: Publish @varad3112/logger
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish-audit-trail-client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: audit trail mvp/audit-trail-client
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@varad3112'
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Set GitHub Packages scope (@varad3112/audit-trail-client)
+        run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.name='@varad3112/audit-trail-client';p.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
+
+      - name: Publish @varad3112/audit-trail-client
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

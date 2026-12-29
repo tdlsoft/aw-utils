@@ -1,0 +1,424 @@
+{
+  "info": {
+    "name": "SKJ Ticketing Backend API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "token",
+      "value": "PASTE_JWT_TOKEN_HERE"
+    },
+    {
+      "key": "taskId",
+      "value": "1"
+    },
+    {
+      "key": "ticketId",
+      "value": "1"
+    },
+    {
+      "key": "approvalId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Ready",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health/ready",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health",
+            "ready"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "2. Create Template (ON-DT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/templates",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "templates"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"ON-DT\",\n  \"name\": \"New client onboarding: Direct Tax\",\n  \"items\": [\n    {\n      \"key\": \"ON-DT\",\n      \"parentKey\": null,\n      \"title\": \"New client onboarding: Direct Tax\",\n      \"sequence\": 0,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T1\",\n      \"parentKey\": \"ON-DT\",\n      \"title\": \"Lead & scoping\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T1.1\",\n      \"parentKey\": \"ON-DT.T1\",\n      \"title\": \"Record referral source and contact person\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T1.2\",\n      \"parentKey\": \"ON-DT.T1\",\n      \"title\": \"Identify services needed: ITR, advance tax, notices, advisory\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T1.3\",\n      \"parentKey\": \"ON-DT.T1\",\n      \"title\": \"Check if client already exists in another department\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T1.4\",\n      \"parentKey\": \"ON-DT.T1\",\n      \"title\": \"Share fee quote by email\",\n      \"sequence\": 4,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T2\",\n      \"parentKey\": \"ON-DT\",\n      \"title\": \"Approval & engagement\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T2.1\",\n      \"parentKey\": \"ON-DT.T2\",\n      \"title\": \"Partner approves taking on client\",\n      \"sequence\": 1,\n      \"requiresApproval\": true,\n      \"approverRole\": \"PARTNER\"\n    },\n    {\n      \"key\": \"ON-DT.T2.2\",\n      \"parentKey\": \"ON-DT.T2\",\n      \"title\": \"Email confirmation of scope and fee\",\n      \"sequence\": 2,\n      \"requiresApproval\": true,\n      \"approverRole\": \"PARTNER\"\n    },\n    {\n      \"key\": \"ON-DT.T2.3\",\n      \"parentKey\": \"ON-DT.T2\",\n      \"title\": \"Team Leader notes client for allocation\",\n      \"sequence\": 3,\n      \"requiresApproval\": true,\n      \"approverRole\": \"PARTNER\"\n    },\n    {\n      \"key\": \"ON-DT.T3\",\n      \"parentKey\": \"ON-DT\",\n      \"title\": \"Collect KYC & tax documents\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T3.1\",\n      \"parentKey\": \"ON-DT.T3\",\n      \"title\": \"PAN, Aadhaar, address proof, bank details\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T3.2\",\n      \"parentKey\": \"ON-DT.T3\",\n      \"title\": \"Entity documents by type: HUF declaration, partnership deed, LLP agreement, MOA/AOA, trust deed\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T3.3\",\n      \"parentKey\": \"ON-DT.T3\",\n      \"title\": \"Foreign entities: passport, tax ID, TRC\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T3.4\",\n      \"parentKey\": \"ON-DT.T3\",\n      \"title\": \"Last 3 years ITR, computation and acknowledgements\",\n      \"sequence\": 4,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T3.5\",\n      \"parentKey\": \"ON-DT.T3\",\n      \"title\": \"Open notices, pending proceedings and order copies\",\n      \"sequence\": 5,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T3.6\",\n      \"parentKey\": \"ON-DT.T3\",\n      \"title\": \"E-filing portal login and DSC details\",\n      \"sequence\": 6,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T4\",\n      \"parentKey\": \"ON-DT\",\n      \"title\": \"Verify\",\n      \"sequence\": 4,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T4.1\",\n      \"parentKey\": \"ON-DT.T4\",\n      \"title\": \"Validate PAN and PAN-Aadhaar link\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T4.2\",\n      \"parentKey\": \"ON-DT.T4\",\n      \"title\": \"Match name, DOB, address across documents\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T4.3\",\n      \"parentKey\": \"ON-DT.T4\",\n      \"title\": \"Check portal access, pending e-proceedings and outstanding demands\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T4.4\",\n      \"parentKey\": \"ON-DT.T4\",\n      \"title\": \"Download AIS / 26AS for recent years\",\n      \"sequence\": 4,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T5\",\n      \"parentKey\": \"ON-DT\",\n      \"title\": \"Create client profile & allocate\",\n      \"sequence\": 5,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T5.1\",\n      \"parentKey\": \"ON-DT.T5\",\n      \"title\": \"Create client record in shared master\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T5.2\",\n      \"parentKey\": \"ON-DT.T5\",\n      \"title\": \"Create folder structure and naming convention\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T5.3\",\n      \"parentKey\": \"ON-DT.T5\",\n      \"title\": \"Team Leader assigns to Article / Associate in system\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T5.4\",\n      \"parentKey\": \"ON-DT.T5\",\n      \"title\": \"Store portal credentials in secure store\",\n      \"sequence\": 4,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T5.5\",\n      \"parentKey\": \"ON-DT.T5\",\n      \"title\": \"Set client calendar: advance tax and ITR due dates\",\n      \"sequence\": 5,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"ON-DT.T5.6\",\n      \"parentKey\": \"ON-DT.T5\",\n      \"title\": \"Send billing details to Accounts\",\n      \"sequence\": 6,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    }\n  ],\n  \"dependencies\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3. Create Template (S01)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/templates",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "templates"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"S01\",\n  \"name\": \"Income tax return (ITR) filing: individuals, HUFs, non-audit business\",\n  \"items\": [\n    {\n      \"key\": \"S01\",\n      \"parentKey\": null,\n      \"title\": \"Income tax return (ITR) filing: individuals, HUFs, non-audit business\",\n      \"sequence\": 0,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T1\",\n      \"parentKey\": \"S01\",\n      \"title\": \"Collect data & documents for the year\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T1.1\",\n      \"parentKey\": \"S01.T1\",\n      \"title\": \"Send year-wise document checklist\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T1.2\",\n      \"parentKey\": \"S01.T1\",\n      \"title\": \"Form 16 / 16A, salary slips, bank interest certificates\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T1.3\",\n      \"parentKey\": \"S01.T1\",\n      \"title\": \"Download AIS / TIS / Form 26AS (or 168 under new Act)\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T1.4\",\n      \"parentKey\": \"S01.T1\",\n      \"title\": \"Capital gains statements (shares, mutual funds, property)\",\n      \"sequence\": 4,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T1.5\",\n      \"parentKey\": \"S01.T1\",\n      \"title\": \"Rent, home-loan and investment proofs (80C, 80D, NPS)\",\n      \"sequence\": 5,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T1.6\",\n      \"parentKey\": \"S01.T1\",\n      \"title\": \"Foreign assets / foreign income details\",\n      \"sequence\": 6,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T1.7\",\n      \"parentKey\": \"S01.T1\",\n      \"title\": \"Follow up on outstanding documents\",\n      \"sequence\": 7,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T2\",\n      \"parentKey\": \"S01\",\n      \"title\": \"Verify documents\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T2.1\",\n      \"parentKey\": \"S01.T2\",\n      \"title\": \"Check completeness and legibility\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T2.2\",\n      \"parentKey\": \"S01.T2\",\n      \"title\": \"Reconcile AIS / 26AS with client data\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T2.3\",\n      \"parentKey\": \"S01.T2\",\n      \"title\": \"Raise queries on mismatches\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T3\",\n      \"parentKey\": \"S01\",\n      \"title\": \"Prepare working sheet & compute tax\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T3.1\",\n      \"parentKey\": \"S01.T3\",\n      \"title\": \"Record income by head: salary, house property, business, capital gains, other\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T3.2\",\n      \"parentKey\": \"S01.T3\",\n      \"title\": \"Record deductions and investments\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T3.3\",\n      \"parentKey\": \"S01.T3\",\n      \"title\": \"Compute tax; compare old vs new regime\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T3.4\",\n      \"parentKey\": \"S01.T3\",\n      \"title\": \"Apply TDS and advance tax credits; compute interest\",\n      \"sequence\": 4,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T3.5\",\n      \"parentKey\": \"S01.T3\",\n      \"title\": \"Arrive at balance tax payable or refund\",\n      \"sequence\": 5,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T4\",\n      \"parentKey\": \"S01\",\n      \"title\": \"Internal review\",\n      \"sequence\": 4,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T4.1\",\n      \"parentKey\": \"S01.T4\",\n      \"title\": \"Review working sheet and computation\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T4.2\",\n      \"parentKey\": \"S01.T4\",\n      \"title\": \"Record review comments; preparer corrects\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T4.3\",\n      \"parentKey\": \"S01.T4\",\n      \"title\": \"Manager review for complex cases\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T5\",\n      \"parentKey\": \"S01\",\n      \"title\": \"Client confirmation\",\n      \"sequence\": 5,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T5.1\",\n      \"parentKey\": \"S01.T5\",\n      \"title\": \"Share computation summary and draft with client\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T5.2\",\n      \"parentKey\": \"S01.T5\",\n      \"title\": \"Resolve client queries\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T5.3\",\n      \"parentKey\": \"S01.T5\",\n      \"title\": \"Obtain written (email) approval\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T5.4\",\n      \"parentKey\": \"S01.T5\",\n      \"title\": \"Client pays balance tax (challan) if due\",\n      \"sequence\": 4,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T6\",\n      \"parentKey\": \"S01\",\n      \"title\": \"File & e-verify\",\n      \"sequence\": 6,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T6.1\",\n      \"parentKey\": \"S01.T6\",\n      \"title\": \"Prepare and upload ITR on portal\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T6.2\",\n      \"parentKey\": \"S01.T6\",\n      \"title\": \"Client e-verifies (Aadhaar OTP / net banking)\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T6.3\",\n      \"parentKey\": \"S01.T6\",\n      \"title\": \"Download acknowledgement\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T6.4\",\n      \"parentKey\": \"S01.T6\",\n      \"title\": \"Record filing date in tracker\",\n      \"sequence\": 4,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T7\",\n      \"parentKey\": \"S01\",\n      \"title\": \"Post-filing\",\n      \"sequence\": 7,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T7.1\",\n      \"parentKey\": \"S01.T7\",\n      \"title\": \"Share ITR, computation and acknowledgement with client\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T7.2\",\n      \"parentKey\": \"S01.T7\",\n      \"title\": \"Store documents in client folder\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T7.3\",\n      \"parentKey\": \"S01.T7\",\n      \"title\": \"Raise billing request to Accounts\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S01.T7.4\",\n      \"parentKey\": \"S01.T7\",\n      \"title\": \"Track refund and intimation u/s 143(1); rectify if needed\",\n      \"sequence\": 4,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    }\n  ],\n  \"dependencies\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4. Create Template (S02)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/templates",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "templates"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"S02\",\n  \"name\": \"ITR filing: tax-audit and transfer-pricing cases\",\n  \"items\": [\n    {\n      \"key\": \"S02\",\n      \"parentKey\": null,\n      \"title\": \"ITR filing: tax-audit and transfer-pricing cases\",\n      \"sequence\": 0,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T1\",\n      \"parentKey\": \"S02\",\n      \"title\": \"Collect books & financials\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T1.1\",\n      \"parentKey\": \"S02.T1\",\n      \"title\": \"Trial balance, financial statements, ledgers\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T1.2\",\n      \"parentKey\": \"S02.T1\",\n      \"title\": \"Fixed asset register, loan and capital details\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T1.3\",\n      \"parentKey\": \"S02.T1\",\n      \"title\": \"Prior-year computation and carry-forward losses\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T2\",\n      \"parentKey\": \"S02\",\n      \"title\": \"Coordinate tax audit\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T2.1\",\n      \"parentKey\": \"S02.T2\",\n      \"title\": \"Confirm tax audit applicability and status\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T2.2\",\n      \"parentKey\": \"S02.T2\",\n      \"title\": \"Obtain signed tax audit report\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T2.3\",\n      \"parentKey\": \"S02.T2\",\n      \"title\": \"Map audit adjustments to computation\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T3\",\n      \"parentKey\": \"S02\",\n      \"title\": \"Transfer pricing (if applicable)\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T3.1\",\n      \"parentKey\": \"S02.T3\",\n      \"title\": \"Identify international / specified domestic transactions\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T3.2\",\n      \"parentKey\": \"S02.T3\",\n      \"title\": \"Prepare TP study and Form 3CEB\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T3.3\",\n      \"parentKey\": \"S02.T3\",\n      \"title\": \"Partner / accountant sign-off\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T4\",\n      \"parentKey\": \"S02\",\n      \"title\": \"Prepare computation\",\n      \"sequence\": 4,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T4.1\",\n      \"parentKey\": \"S02.T4\",\n      \"title\": \"Business income computation; depreciation\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T4.2\",\n      \"parentKey\": \"S02.T4\",\n      \"title\": \"Disallowances (40A(3), 43B, 40(a)) and MAT / AMT\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T4.3\",\n      \"parentKey\": \"S02.T4\",\n      \"title\": \"Tax computation, credits and interest\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T5\",\n      \"parentKey\": \"S02\",\n      \"title\": \"Review\",\n      \"sequence\": 5,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T5.1\",\n      \"parentKey\": \"S02.T5\",\n      \"title\": \"Senior review of computation and ITR\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T5.2\",\n      \"parentKey\": \"S02.T5\",\n      \"title\": \"Partner sign-off\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T6\",\n      \"parentKey\": \"S02\",\n      \"title\": \"Client approval\",\n      \"sequence\": 6,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T6.1\",\n      \"parentKey\": \"S02.T6\",\n      \"title\": \"Share draft ITR and tax payable\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T6.2\",\n      \"parentKey\": \"S02.T6\",\n      \"title\": \"Obtain written approval\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T6.3\",\n      \"parentKey\": \"S02.T6\",\n      \"title\": \"Client pays balance tax\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T7\",\n      \"parentKey\": \"S02\",\n      \"title\": \"File & close\",\n      \"sequence\": 7,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T7.1\",\n      \"parentKey\": \"S02.T7\",\n      \"title\": \"File ITR with DSC / EVC\",\n      \"sequence\": 1,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T7.2\",\n      \"parentKey\": \"S02.T7\",\n      \"title\": \"Download acknowledgement\",\n      \"sequence\": 2,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    },\n    {\n      \"key\": \"S02.T7.3\",\n      \"parentKey\": \"S02.T7\",\n      \"title\": \"Share documents and raise billing\",\n      \"sequence\": 3,\n      \"requiresApproval\": false,\n      \"approverRole\": null\n    }\n  ],\n  \"dependencies\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. List Tenant Templates",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/templates",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "templates"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Create Task (from ON-DT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tasks",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tasks"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"subjectType\": \"customer\",\n  \"subjectId\": \"C-104\",\n  \"templateCode\": \"ON-DT\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res && res.data && res.data.task) {",
+              "  pm.collectionVariables.set('taskId', String(res.data.task.id));",
+              "  function findApprovalTicket(node) {",
+              "    if (!node) return null;",
+              "    if (node.requiresApproval) return node.id;",
+              "    for (const c of (node.children || [])) {",
+              "      const found = findApprovalTicket(c);",
+              "      if (found) return found;",
+              "    }",
+              "    return null;",
+              "  }",
+              "  const tid = findApprovalTicket(res.data.tree.root) || res.data.tree.root.children[0].children[0].id;",
+              "  pm.collectionVariables.set('ticketId', String(tid));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Get Task Tree",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tasks",
+            "{{taskId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8. Start Ticket",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/transition",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{ticketId}}",
+            "transition"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"start\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "9. Complete Ticket (Triggers Approval)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/transition",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "{{ticketId}}",
+            "transition"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"complete\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10. List Pending Approvals",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/approvals/pending",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "approvals",
+            "pending"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res && Array.isArray(res.data) && res.data.length > 0) {",
+              "  pm.collectionVariables.set('approvalId', String(res.data[0].approval.id));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Approve Ticket",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/approvals/{{approvalId}}/decide",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "approvals",
+            "{{approvalId}}",
+            "decide"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"approve\",\n  \"comment\": \"Approved by Partner\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "12. Task History",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}/history",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tasks",
+            "{{taskId}}",
+            "history"
+          ]
+        }
+      }
+    },
+    {
+      "name": "13. Report: Task Summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/task-summary",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reports",
+            "task-summary"
+          ]
+        }
+      }
+    }
+  ]
+}

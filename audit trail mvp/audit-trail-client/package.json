@@ -1,0 +1,27 @@
+{
+  "name": "@aw-utils/audit-trail-client",
+  "version": "1.0.0",
+  "description": "Lightweight TypeScript/Node.js client for Appwizer Audit Trail Service",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/varad3112/aw-utils.git",
+    "directory": "audit trail mvp/audit-trail-client"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "typescript": "^5.7.3"
+  }
+}

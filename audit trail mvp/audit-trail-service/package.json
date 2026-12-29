@@ -1,0 +1,44 @@
+{
+  "name": "audit-trail-service",
+  "version": "1.0.0",
+  "description": "Standalone, domain-agnostic Audit Trail REST API service (Appwizer Solutions)",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "migrate": "tsx src/database/runMigrations.ts",
+    "seed:dev-keys": "tsx src/database/seedDevKeys.ts",
+    "partitions:ensure": "tsx src/jobs/runPartitionManager.ts",
+    "archive:run": "tsx src/jobs/runArchive.ts",
+    "test": "jest",
+    "test:unit": "jest test/unit",
+    "test:integration": "jest test/integration",
+    "simulate": "tsx ../simulation/runSimulation.ts",
+    "keygen": "node -e \"const c=require('crypto'),a=process.argv[1],k=(!a||['write','read','admin'].includes(a.toLowerCase()))?'aw_'+(a||'write').toLowerCase()+'_'+c.randomBytes(12).toString('hex'):a;console.log('Key:',k);console.log('SHA-256:',c.createHash('sha256').update(k).digest('hex'));\""
+  },
+  "dependencies": {
+    "@aw-utils/logger": "file:../../logger",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.3",
+    "reflect-metadata": "^0.2.2",
+    "sequelize": "^6.37.8",
+    "sequelize-typescript": "^2.1.6",
+    "umzug": "^3.8.3",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.13.4",
+    "@types/pg": "^8.11.11",
+    "@types/supertest": "^6.0.2",
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0",
+    "ts-jest": "^29.2.5",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

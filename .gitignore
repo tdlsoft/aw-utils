@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+
+# Logs & archives
+logs/
+archives/
+*.log
+*.log.gz
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+
+# Coverage
+coverage/
