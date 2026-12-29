@@ -26,16 +26,16 @@ jobs:
         with:
           node-version: '22'
           registry-url: 'https://npm.pkg.github.com'
-          scope: '@varad3112'
+          scope: '@tdlsoft'
 
       - run: npm ci
       - run: npm run build
       - run: npm test
 
-      - name: Set GitHub Packages scope (@varad3112/logger)
-        run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.name='@varad3112/logger';p.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
+      - name: Set GitHub Packages scope (@tdlsoft/logger)
+        run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.name='@tdlsoft/logger';p.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
 
-      - name: Publish @varad3112/logger
+      - name: Publish @tdlsoft/logger
         run: npm publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -52,15 +52,15 @@ jobs:
         with:
           node-version: '22'
           registry-url: 'https://npm.pkg.github.com'
-          scope: '@varad3112'
+          scope: '@tdlsoft'
 
       - run: npm ci
       - run: npm run build
 
-      - name: Set GitHub Packages scope (@varad3112/audit-trail-client)
-        run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.name='@varad3112/audit-trail-client';p.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
+      - name: Set GitHub Packages scope (@tdlsoft/audit-trail-client)
+        run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.name='@tdlsoft/audit-trail-client';p.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
 
-      - name: Publish @varad3112/audit-trail-client
+      - name: Publish @tdlsoft/audit-trail-client
         run: npm publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

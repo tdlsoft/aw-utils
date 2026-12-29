@@ -33,7 +33,7 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "https://github.com/varad3112/aw-utils.git",
+    "url": "https://github.com/tdlsoft/aw-utils.git",
     "directory": "logger"
   },
   "publishConfig": {
