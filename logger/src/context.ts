@@ -1,22 +1,17 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { LogContext } from './types';
 
-const als = new AsyncLocalStorage<LogContext>();
+export type LogContext = Record<string, unknown>;
 
-/**
- * Runs `fn` inside an isolated AsyncLocalStorage log context.
- * Only store small primitive identifiers (correlationId, tenantId, userId, deptId, action)
- * to prevent retaining large request/response objects on the V8 heap.
- */
-export function runWithLogContext<T>(context: LogContext, fn: () => T): T {
-  const existing = als.getStore();
-  const merged: LogContext = existing ? { ...existing, ...context } : { ...context };
-  return als.run(merged, fn);
-}
+const storage = new AsyncLocalStorage<LogContext>();
 
-/**
- * Returns the active request-scoped log context, or undefined if called outside `runWithLogContext`.
- */
-export function getLogContext(): LogContext | undefined {
-  return als.getStore();
-}
+// Runs fn with its own context, which follows every await and callback started inside it
+export const runWithContext = <T>(context: LogContext, fn: () => T): T => storage.run({ ...context }, fn);
+
+// Adds fields to the current context. Does nothing outside runWithContext
+export const setContext = (fields: LogContext): void => {
+  const store = storage.getStore();
+  if (store) Object.assign(store, fields);
+};
+
+// A copy, so a later setContext cannot change an entry that is already logged
+export const getContext = (): LogContext => ({ ...(storage.getStore() ?? {}) });

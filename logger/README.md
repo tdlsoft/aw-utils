@@ -1,82 +1,188 @@
-# `@aw-utils/logger`
+# gap-logger
 
-Lightweight, domain-agnostic structured logger for Node.js/TypeScript with zero database dependencies, automatic PII/secret redaction, `AsyncLocalStorage` request context, and daily + size-based rotating log files.
+A logger for Node.js services, built on winston:
 
-## Installation
+- One shared logger, with the file name on every line
+- Request context (`requestId`, `userId`, `tenantId`) added automatically
+- Secret keys masked
+- Stack trace on every `error` line
+- Daily rotating files, plus console output
+- Text output for reading, or JSON for ELK
 
-```bash
-npm install @aw-utils/logger
-```
-*(For local development: `"@aw-utils/logger": "file:../logger"` in `package.json`)*
+Requires Node.js 18 or later. It depends on `winston` and `winston-daily-rotate-file`.
 
-## Quick Start (Pass Only the Params Your Project Needs)
+## Quick start
 
-```ts
-import {
-  initLogger,
-  createExpressLogMiddleware,
-  getOutboundCorrelationHeaders,
-  setGlobalLevel,
-} from '@aw-utils/logger';
+Create the logger **once** in your application, for example in `utils/logger.js`:
 
-export const logger = initLogger({
-  serviceName: 'core-api',
-  minLevel: 'info',
-  transports: {
-    console: { enabled: true, colorize: process.env.NODE_ENV !== 'production' },
-    file: {
-      enabled: true,
-      directory: './logs',
-      filenamePattern: 'app-%DATE%.log',
-      errorFilenamePattern: 'error-%DATE%.log',
-      datePattern: 'YYYY-MM-DD',
-      maxFiles: '14d',
-      errorMaxFiles: '30d',
-      maxFileSizeMb: 50,
-      compressArchived: true,
-    },
-  },
+```js
+const { createLoggerFactory, runWithContext, setContext } = require('../lib/logger');
+
+const createLogger = createLoggerFactory({
+  level: process.env.LOG_LEVEL || undefined,
+  logDir: process.env.LOG_DIR || undefined,
+  json: process.env.LOG_FORMAT === 'json',
 });
 
-// Express / NestJS middleware
-app.use(createExpressLogMiddleware({ logger, logHttpRequests: true }));
+createLogger.runWithContext = runWithContext;
+createLogger.setContext = setContext;
 
-// Log anywhere without passing req/userId/correlationId
-logger.info('Order created', { orderId: 'ORD-101', panNumber: 'ABCDE1234F' });
-
-// Propagate x-correlation-id to downstream services
-fetch('http://worker/run', { headers: { ...getOutboundCorrelationHeaders() } });
-
-// Runtime level change with auto-revert
-logger.setLevel('debug', { ttlSeconds: 900 });
-setGlobalLevel('warn', { ttlSeconds: 300 });
+module.exports = createLogger;
 ```
 
-## Scripts
+Then use it in any file:
 
-```bash
-npm run build      # Compile TypeScript to dist/
-npm run typecheck  # Strict type check
-npm test           # Run Vitest unit & integration tests
-npm run simulate   # Run interactive LoggerSimulation demo
+```js
+const logger = require('../utils/logger')(__filename);
+
+logger.info('User logged in', { userId: 42 });
+logger.warn('Slow query', { ms: 1200 });
+logger.debug('Cache state', { size: 10 });
+logger.error('Payment failed', { orderId: 101 }, err);
 ```
 
-## Testing & Simulation
+Do not call `createLoggerFactory` in each file: every call creates its own console and file transports.
 
-### 1. Automated Unit & Integration Tests (Vitest)
-Run the full test suite (`test/*.test.ts`):
+The library does not read environment variables. Your application passes the values in, so load them (for example with `dotenv`) before the logger is first required.
+
+## Output
+
+Each line has the time of the call, level, file name, context, message and data:
+
+```
+2026-12-30 10:15:02.114 [info] auth.controller.js: [requestId=9f1c userId=42] User logged in {"userId":42}
+```
+
+With `json: true`, each entry is a single JSON line:
+
+```json
+{"requestId":"9f1c","userId":42,"@timestamp":"2026-12-30T04:45:02.114Z","level":"info","module":"auth.controller.js","message":"User logged in","data":"[{\"userId\":42}]"}
+```
+
+Text mode uses the server's local time. JSON mode uses UTC.
+
+### Errors
+
+| Call | Stack printed |
+|---|---|
+| `logger.error('Failed', err)` | where `err` was thrown |
+| `logger.error('Failed', { id }, err)` | where `err` was thrown, plus the data |
+| `logger.error('Failed', { id })` | where `logger.error` was called |
+
+Pass the `Error` object whenever you have one.
+
+## Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `level` | `'info'` | lowest level that is logged (`error`, `warn`, `info`, `debug`) |
+| `logDir` | `./logs` | folder for log files |
+| `json` | `false` | one JSON object per line |
+| `redact` | `password`, `passwordHash`, `token`, `authToken`, `authorization`, `otp` | key names to mask |
+| `rotation` | see below | file rotation and names |
+| `transports` | console and two files | replaces all default transports |
+
+### Rotation
+
+| `rotation` option | Default | Meaning |
+|---|---|---|
+| `datePattern` | `'YYYY-MM-DD'` | how often a new file starts (`'YYYY-MM-DD-HH'` is hourly) |
+| `maxSize` | none | start another file at this size, for example `'20m'` |
+| `zippedArchive` | `false` | gzip old files |
+| `appFileName` | `'app-%DATE%.log'` | file with all levels |
+| `appMaxFiles` | `'14d'` | `'14d'` keeps 14 days, `14` keeps 14 files |
+| `errorFileName` | `'error-%DATE%.log'` | file with errors only |
+| `errorMaxFiles` | `'30d'` | as `appMaxFiles` |
+
+```js
+createLoggerFactory({
+  rotation: { maxSize: '20m', zippedArchive: true, appFileName: 'portal-%DATE%.log' },
+});
+```
+
+## Changing the level at runtime
+
+```js
+createLogger.setLevel('debug');   // and later: createLogger.setLevel('info');
+```
+
+It takes effect at once, in every file, without a restart. An unknown level throws an error.
+
+- The error file still receives errors only.
+- It changes only the running process. With several instances or PM2 cluster mode, each one has to be changed.
+- A restart goes back to the `level` option.
+
+If you call it from an HTTP endpoint, allow administrators only: `debug` output can contain sensitive data.
+
+## Request context
+
+Start a context for each request. In an Express app:
+
+```js
+const { randomUUID } = require('crypto');
+const createLogger = require('./utils/logger');
+
+app.use((req, res, next) => {
+  const requestId = randomUUID();
+  res.set('x-request-id', requestId);
+  createLogger.runWithContext({ requestId }, next);
+});
+```
+
+Add the user once you know who it is, for example at the end of your auth middleware:
+
+```js
+createLogger.setContext({ userId: req.user.userId, tenantId: req.user.tenantId });
+```
+
+Every line logged while handling that request now carries these fields, including lines from services and async code. Other requests are not affected.
+
+- `setContext` does nothing outside `runWithContext`.
+- Cron jobs and scripts have no request. Wrap them: `runWithContext({ job: 'digest' }, runDigest)`.
+- The context stays in one process. To follow a request into another service or a queue, pass `requestId` along yourself.
+
+## Redaction
+
+Values are masked when the **whole key name** matches, ignoring case, at any depth. It applies to data and context, and your own objects are not changed.
+
+It does **not** cover:
+
+- text inside a message: `` logger.info(`OTP is ${otp}`) `` writes the OTP
+- the message and stack of an `Error`
+- similar names: `token` does not match `refreshToken`
+
+Passing `redact` replaces the default list, so include the defaults you still want.
+
+Put IDs in the context, not email addresses or other personal data.
+
+## ELK
+
+Set `json: true` and let Filebeat ship the files. The application then does not depend on Elasticsearch being up.
+
+```yaml
+filebeat.inputs:
+  - type: filestream
+    id: my-app
+    paths: [/path/to/logs/app-*.log*]   # includes errors, and .log.1 files from maxSize
+    prospector.scanner.exclude_files: ['\.gz$']
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          add_error_key: true
+```
+
+The path must match your `appFileName`. Do not ship the error file as well, or errors appear twice.
+
+`data` is a JSON string on purpose, so that different shapes do not cause Elasticsearch mapping conflicts. Keep the type of each context field the same everywhere.
+
+## Limitations
+
+- `%s` style placeholders are not supported. Use template strings.
+- The library attaches context by wrapping winston's internal `write` method. Run the tests after upgrading winston.
+
+## Tests
+
 ```bash
 npm test
 ```
-Covers PII redaction, `AsyncLocalStorage` request isolation, runtime `setLevel` + TTL auto-revert, rotating file + gzip + retention cleanup, and primary/ECS formatters.
-
-### 2. Interactive Simulation Test (`demo/loggerSimulation.ts`)
-To visually demonstrate or manually test all logger features without setting up another project:
-1. *(Optional)* Edit `demo/loggerSimulation.ts` to customize test inputs (`password`, `panNumber`, `aadhaar`, `token`, `redactFields`, `ttlSeconds`, etc.).
-2. Run the simulation:
-   ```bash
-   npm run simulate
-   ```
-3. Verify the terminal output and the generated log files under `logs/simulation/`:
-   - `app-YYYY-MM-DD.log` (all logs)
-   - `error-YYYY-MM-DD.log` (errors with stack traces)

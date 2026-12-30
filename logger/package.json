@@ -1,37 +1,10 @@
 {
   "name": "@aw-utils/logger",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "description": "Lightweight, domain-agnostic structured logger for Node.js/TypeScript with PII redaction, AsyncLocalStorage context, and daily/size rotating log files.",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
-  },
-  "files": [
-    "dist",
-    "README.md"
-  ],
-  "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "simulate": "tsx demo/loggerSimulation.ts",
-    "simulate:formats": "tsx demo/logFormatSimulation.ts"
-  },
-  "keywords": [
-    "logger",
-    "logging",
-    "structured-logging",
-    "async-local-storage",
-    "redact",
-    "rotating-file",
-    "ecs"
-  ],
-  "license": "ISC",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
   "repository": {
     "type": "git",
     "url": "https://github.com/tdlsoft/aw-utils.git",
@@ -40,13 +13,18 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "engines": {
-    "node": ">=18.0.0"
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test"
+  },
+  "dependencies": {
+    "winston": "^3.19.0",
+    "winston-daily-rotate-file": "^5.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "typescript": "^5.7.2"
   }
 }
