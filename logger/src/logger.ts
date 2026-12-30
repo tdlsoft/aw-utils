@@ -29,29 +29,6 @@ import {
 
 let defaultLogger: LoggerInstance | null = null;
 
-function extractCallerFile(): string | undefined {
-  const stack = new Error().stack;
-  if (!stack) return undefined;
-
-  const lines = stack.split('\n').slice(1);
-  for (const line of lines) {
-    const normalized = line.replace(/\\/g, '/');
-    // Skip internal logger frames and node internals
-    if (
-      normalized.includes('/src/logger.') ||
-      normalized.includes('/dist/logger.') ||
-      normalized.includes('node:internal/')
-    ) {
-      continue;
-    }
-    const match = normalized.match(/(?:file:\/\/\/)?([^()\s]+:\d+):\d+\)?$/);
-    if (match?.[1]) {
-      return path.basename(match[1]);
-    }
-  }
-  return undefined;
-}
-
 function serializeError(
   err: unknown,
   redactKeys: Set<string>,
@@ -210,7 +187,6 @@ class AppLogger implements LoggerInstance {
       level,
       serviceName: this.serviceName,
       environment: this.environment,
-      callerFile: extractCallerFile(),
       message: redactedMessage,
       context: redactedContext,
       ...(redactedData ? { data: redactedData } : {}),
@@ -318,4 +294,25 @@ export async function close(): Promise<void> {
   if (defaultLogger) {
     await defaultLogger.close();
   }
+}
+
+/**
+ * Returns a lightweight scoped logger wrapper that automatically attaches
+ * `module: path.basename(filename)` to every log call.
+ */
+export function createModuleLogger(filename: string, target?: LoggerInstance) {
+  const mod = { module: path.basename(filename) };
+  const resolve = () => target ?? getActiveDefaultLogger();
+  return {
+    debug: (message: string, data?: Record<string, unknown>, context?: LogContext) =>
+      resolve().debug(message, { ...mod, ...(data ?? {}) }, context),
+    info: (message: string, data?: Record<string, unknown>, context?: LogContext) =>
+      resolve().info(message, { ...mod, ...(data ?? {}) }, context),
+    warn: (message: string, data?: Record<string, unknown>, context?: LogContext) =>
+      resolve().warn(message, { ...mod, ...(data ?? {}) }, context),
+    error: (message: string, err?: unknown, data?: Record<string, unknown>, context?: LogContext) =>
+      resolve().error(message, err, { ...mod, ...(data ?? {}) }, context),
+    fatal: (message: string, err?: unknown, data?: Record<string, unknown>, context?: LogContext) =>
+      resolve().fatal(message, err, { ...mod, ...(data ?? {}) }, context),
+  };
 }

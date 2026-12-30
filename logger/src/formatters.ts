@@ -32,7 +32,7 @@ function formatContextHeader(serviceName: string, context: LogContext): string {
   }
 
   for (const [key, value] of Object.entries(context)) {
-    if (key === 'serviceName' || key === 'correlationId' || key === 'timestamp') {
+    if (key === 'serviceName' || key === 'correlationId' || key === 'timestamp' || key === 'module') {
       continue;
     }
     if (value !== undefined && value !== null && value !== '') {
@@ -55,9 +55,17 @@ export function formatPrimaryLog(entry: LogEntry): string {
   const ts = formatTimestamp(entry.timestamp);
   const ctxHeader = formatContextHeader(entry.serviceName, entry.context);
 
+  const moduleName =
+    (typeof entry.data?.module === 'string' && entry.data.module.trim()) ||
+    (typeof entry.context?.module === 'string' && entry.context.module.trim()) ||
+    '';
+
   const payload: Record<string, unknown> = {};
   if (entry.data) {
     Object.assign(payload, entry.data);
+    if (moduleName) {
+      delete payload.module;
+    }
   }
   if (entry.http) {
     payload.http = entry.http;
@@ -73,9 +81,9 @@ export function formatPrimaryLog(entry: LogEntry): string {
   const hasPayload = Object.keys(payload).length > 0;
   const jsonPart = hasPayload ? ` ${JSON.stringify(payload)}` : '';
   const stackPart = entry.error?.stack ? `\n${entry.error.stack}` : '';
-  const filePart = entry.callerFile ? `${entry.callerFile} ` : '';
+  const modulePart = moduleName ? `${moduleName}: ` : '';
 
-  return `${ts} [${entry.level}] (${ctxHeader}): ${filePart}${entry.message}${jsonPart}${stackPart}`;
+  return `${ts} [${entry.level}] (${ctxHeader}): ${modulePart}${entry.message}${jsonPart}${stackPart}`;
 }
 
 /**
@@ -94,13 +102,9 @@ export function formatEcsJsonLog(entry: LogEntry): string {
     ecs['trace.id'] = entry.context.correlationId;
   }
 
-  if (entry.callerFile) {
-    ecs['log.origin.file.name'] = entry.callerFile;
-  }
-
   const extraContext: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(entry.context)) {
-    if (key === 'serviceName' || key === 'correlationId' || key === 'timestamp') {
+    if (key === 'serviceName' || key === 'correlationId' || key === 'timestamp' || key === 'module') {
       continue;
     }
     if (value !== undefined && value !== null && value !== '') {

@@ -11,6 +11,7 @@ export {
 export { runWithLogContext, getLogContext } from './context';
 export {
   initLogger,
+  createModuleLogger,
   setLevel,
   debug,
   info,

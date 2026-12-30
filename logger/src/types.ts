@@ -93,7 +93,6 @@ export interface LogEntry {
   level: LogLevel;
   serviceName: string;
   environment: string;
-  callerFile?: string;
   message: string;
   context: LogContext;
   data?: Record<string, unknown>;

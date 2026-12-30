@@ -19,7 +19,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "simulate": "tsx demo/loggerSimulation.ts"
+    "simulate": "tsx demo/loggerSimulation.ts",
+    "simulate:formats": "tsx demo/logFormatSimulation.ts"
   },
   "keywords": [
     "logger",
