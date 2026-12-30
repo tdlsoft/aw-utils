@@ -55,11 +55,14 @@ describe('Log formatters', () => {
     expect(parsed.metadata).toEqual({ engagementId: 'ENG-502' });
   });
 
-  it('includes callerFile in primary and ECS formats when provided', () => {
-    const entryWithCaller: LogEntry = { ...sampleEntry, callerFile: 'tickets.service.ts:42' };
-    expect(formatPrimaryLog(entryWithCaller)).toContain('): tickets.service.ts:42 Failed to link Form 16');
-
-    const ecs = JSON.parse(formatEcsJsonLog(entryWithCaller)) as Record<string, unknown>;
-    expect(ecs['log.origin.file.name']).toBe('tickets.service.ts:42');
+  it('prints data.module as a filename prefix and removes duplicate from trailing JSON', () => {
+    const entryWithModule: LogEntry = {
+      ...sampleEntry,
+      data: { module: 'smartNotifier.service.js', engagementId: 'ENG-502' },
+    };
+    const line = formatPrimaryLog(entryWithModule);
+    expect(line).toContain('): smartNotifier.service.js: Failed to link Form 16');
+    expect(line).not.toContain('"module":"smartNotifier.service.js"');
+    expect(line).toContain('"engagementId":"ENG-502"');
   });
 });

@@ -1,6 +1,6 @@
 {
   "name": "@aw-utils/logger",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lightweight, domain-agnostic structured logger for Node.js/TypeScript with PII redaction, AsyncLocalStorage context, and daily/size rotating log files.",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

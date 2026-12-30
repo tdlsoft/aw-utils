@@ -2,7 +2,7 @@ name: Publish GitHub Packages
 
 on:
   push:
-    branches: [develop, main]
+    branches: [main]
     paths:
       - 'logger/**'
       - 'audit trail mvp/audit-trail-client/**'
@@ -35,10 +35,17 @@ jobs:
       - name: Set GitHub Packages scope (@tdlsoft/logger)
         run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.name='@tdlsoft/logger';p.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
 
-      - name: Publish @tdlsoft/logger
-        run: npm publish
+      - name: Publish @tdlsoft/logger (skip if version exists)
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PKG=$(node -p "require('./package.json').name")
+          VER=$(node -p "require('./package.json').version")
+          if npm view "${PKG}@${VER}" version >/dev/null 2>&1; then
+            echo "${PKG}@${VER} is already published — skipping."
+          else
+            npm publish
+          fi
 
   publish-audit-trail-client:
     runs-on: ubuntu-latest
@@ -60,7 +67,14 @@ jobs:
       - name: Set GitHub Packages scope (@tdlsoft/audit-trail-client)
         run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.name='@tdlsoft/audit-trail-client';p.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
 
-      - name: Publish @tdlsoft/audit-trail-client
-        run: npm publish
+      - name: Publish @tdlsoft/audit-trail-client (skip if version exists)
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PKG=$(node -p "require('./package.json').name")
+          VER=$(node -p "require('./package.json').version")
+          if npm view "${PKG}@${VER}" version >/dev/null 2>&1; then
+            echo "${PKG}@${VER} is already published — skipping."
+          else
+            npm publish
+          fi
