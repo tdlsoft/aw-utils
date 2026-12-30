@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 jobs:
@@ -36,16 +36,28 @@ jobs:
         run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.name='@tdlsoft/logger';p.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
 
       - name: Publish @tdlsoft/logger (skip if version exists)
+        id: publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PKG=$(node -p "require('./package.json').name")
           VER=$(node -p "require('./package.json').version")
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
           if npm view "${PKG}@${VER}" version >/dev/null 2>&1; then
             echo "${PKG}@${VER} is already published — skipping."
+            echo "published=false" >> "$GITHUB_OUTPUT"
           else
             npm publish
+            echo "published=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Create GitHub Release (logger)
+        if: steps.publish.outputs.published == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: logger@${{ steps.publish.outputs.version }}
+          name: '@tdlsoft/logger@${{ steps.publish.outputs.version }}'
+          generate_release_notes: true
 
   publish-audit-trail-client:
     runs-on: ubuntu-latest
@@ -68,13 +80,25 @@ jobs:
         run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.name='@tdlsoft/audit-trail-client';p.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
 
       - name: Publish @tdlsoft/audit-trail-client (skip if version exists)
+        id: publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PKG=$(node -p "require('./package.json').name")
           VER=$(node -p "require('./package.json').version")
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
           if npm view "${PKG}@${VER}" version >/dev/null 2>&1; then
             echo "${PKG}@${VER} is already published — skipping."
+            echo "published=false" >> "$GITHUB_OUTPUT"
           else
             npm publish
+            echo "published=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Create GitHub Release (audit-trail-client)
+        if: steps.publish.outputs.published == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: audit-trail-client@${{ steps.publish.outputs.version }}
+          name: '@tdlsoft/audit-trail-client@${{ steps.publish.outputs.version }}'
+          generate_release_notes: true
