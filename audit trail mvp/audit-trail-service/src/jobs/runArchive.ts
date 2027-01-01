@@ -1,8 +1,12 @@
 import dotenv from 'dotenv';
+import { runWithContext } from '@aw-utils/logger';
 import { Sequelize } from 'sequelize-typescript';
+import { createLogger } from '../common/logger';
 import { archiveExpiredPartitions } from './archiveAuditTrail';
 
 dotenv.config();
+
+const logger = createLogger(__filename);
 
 async function main(): Promise<void> {
   const dbUrl = process.env.ARCHIVE_DATABASE_URL || process.env.DATABASE_URL;
@@ -12,13 +16,15 @@ async function main(): Promise<void> {
   const db = new Sequelize(dbUrl, { dialect: 'postgres', logging: false });
   try {
     const result = await archiveExpiredPartitions(db);
-    console.log(JSON.stringify(result, null, 2));
+    logger.info('Archival job completed', result);
   } finally {
     await db.close();
   }
 }
 
-main().catch((err) => {
-  console.error('Archival job failed:', err);
-  process.exit(1);
-});
+runWithContext({ job: 'archive' }, () =>
+  main().catch((err) => {
+    logger.error('Archival job failed', err);
+    process.exitCode = 1;
+  })
+);

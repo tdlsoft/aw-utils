@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
-import { getLogContext } from '@aw-utils/logger';
 import { DomainError } from '../errors/domainError';
-import { logger } from '../logger';
+import { createLogger } from '../logger';
+
+const logger = createLogger(__filename);
 
 export function globalErrorHandler(
   err: unknown,
@@ -36,10 +37,7 @@ export function globalErrorHandler(
     }
   }
 
-  logger.error('Unhandled error in request pipeline', err, {
-    correlationId: getLogContext()?.correlationId,
-    source: req.originalUrl,
-  });
+  logger.error('Unhandled error in request pipeline', { source: req.originalUrl }, err);
 
   res.status(500).json({
     errorCode: 'INTERNAL_ERROR',

@@ -10,7 +10,7 @@ This document explains the entire **`audit trail mvp`** codebase — **`audit-tr
 flowchart TD
     A["Host App / Connector (core-api, ticketing, NAS scanner)"] --> B["@aw-utils/audit-trail-client (enrich + timeout + non-blocking fallback)"]
     B -->|"POST / GET + x-api-key"| C["Express App (audit-trail-service/src/app.ts)"]
-    C --> D["createExpressLogMiddleware (@aw-utils/logger + x-correlation-id)"]
+    C --> D["requestContext (@aw-utils/logger + x-correlation-id)"]
     D --> E["express.json({ limit: '1mb' })"]
     E --> F["requireApiKey (SHA-256 + 60s cache + DB/env fallback)"]
     F --> G["requireScope('write' | 'read') (403 if missing)"]
@@ -54,7 +54,7 @@ audit trail mvp/
     │   ├── app.ts                            # Express app wiring + middleware order
     │   ├── config/env.ts                     # Zod-validated env config + AUDIT_API_KEYS_JSON
     │   ├── common/
-    │   │   ├── logger.ts                     # @aw-utils/logger instance
+    │   │   ├── logger.ts                     # Shared @aw-utils/logger factory
     │   │   ├── errors/domainError.ts         # Typed HTTP error class
     │   │   └── middleware/
     │   │       ├── auth.ts                   # requireApiKey, requireScope, assertKeyCanAccess
@@ -101,7 +101,7 @@ audit trail mvp/
 
 ### 3.2 `src/app.ts`
 Registers middleware in strict order:
-1. `createExpressLogMiddleware({ logger, logHttpRequests: true })` from `@aw-utils/logger` — reads/generates `x-correlation-id`, binds `AsyncLocalStorage`, and logs every finished HTTP request with duration and status.
+1. `requestContext` (`src/common/middleware/requestContext.ts`) — reads/generates `x-correlation-id`, starts an `@aw-utils/logger` context with `runWithContext`, and logs every finished HTTP request with duration and status.
 2. `express.json({ limit: '1mb' })` — enforces 1 MB body cap (`413 PAYLOAD_TOO_LARGE` if exceeded).
 3. Health router (`/health`, `/health/live`, `/health/ready`).
 4. Audit events router (`/api/v1/audit-trail-events`).
@@ -224,7 +224,6 @@ Managed by **Umzug** under a PostgreSQL advisory lock (`MIGRATION_ADVISORY_LOCK_
 - **`enrichEvent(event)`**: auto-generates `eventUuid` (`crypto.randomUUID()`) and `occurredAt` (UTC ISO string), attaches `serviceName`, and resolves `correlationId` in priority order:
   1. `event.correlationId`
   2. `config.getCorrelationId?.()`
-  3. Soft dynamic `require('@aw-utils/logger')?.getLogContext?.()?.correlationId` (zero hard dependency)
 - **`requestWithTimeout()`**: wraps native `fetch` with `AbortController` (`timeoutMs`, default `3000ms`) and injects `x-api-key`.
 - **`saveAuditTrail(event)`**: **never throws** on HTTP errors or network timeouts — logs via `config.logger` and returns `{ accepted: false, eventUuid, errorCode: 'AUDIT_SERVICE_UNREACHABLE' | ... }`.
 - **`saveAuditTrailBatch(events)`**: sends `{ events }` to `/batch`; non-blocking fallback returns `{ acceptedCount: 0, duplicateCount: 0, accepted: false, errorCode }`.
@@ -259,4 +258,4 @@ npm run simulate           # Runs end-to-end simulation script
 | **Why is `migrator.ts` using `pg_advisory_lock`?** | So if multiple containers start simultaneously during deployment, only one runs migrations while the others wait. |
 | **Why does `archiveAuditTrail.ts` need `ARCHIVE_DATABASE_URL`?** | Because the runtime `audit_service_role` intentionally has `UPDATE`, `DELETE`, and `TRUNCATE` revoked — only an admin role should drop expired partitions. |
 | **Why doesn't `saveAuditTrail()` throw when the audit service is down?** | Auditing is non-blocking best-effort: an unreachable audit service must never stop a user's core business transaction. |
-| **Why does `client.ts` use a `try/catch require('@aw-utils/logger')`?** | It automatically picks up `correlationId` when `@aw-utils/logger` is installed, without forcing a hard dependency on callers that don't use it. |
+| **How does the client get the `correlationId`?** | From `event.correlationId`, else `config.getCorrelationId()`. It has no dependency on `@aw-utils/logger`. |

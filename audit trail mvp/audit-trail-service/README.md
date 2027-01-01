@@ -7,7 +7,7 @@ Standalone, domain-agnostic REST API service for the Appwizer **Audit Trail Syst
 ## Architecture & Standards
 - **4-Layer Unidirectional Flow:** `Routes → Controller → Service → Repository → PostgreSQL`
 - **Strict TypeScript + Zod:** Fail-fast startup validation for environment variables and strict request DTO validation.
-- **Observability:** `x-correlation-id` propagation, structured JSON logging, and `/health/live` + `/health/ready` probes.
+- **Observability:** `x-correlation-id` propagation, logging via `@aw-utils/logger` (`LOG_FORMAT=json` for JSON), and `/health/live` + `/health/ready` probes.
 - **Security Controls:**
   - SHA-256 `x-api-key` authentication with `WRITE` / `READ` / `ADMIN` scopes.
   - Per-key `allowedServices` and `allowedTenantIds` enforcement.

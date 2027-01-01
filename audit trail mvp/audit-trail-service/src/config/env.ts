@@ -1,7 +1,10 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { createLogger } from '../common/logger';
 
 dotenv.config();
+
+const logger = createLogger(__filename);
 
 const apiContextSchema = z.object({
   name: z.string().min(1),
@@ -20,7 +23,9 @@ const envSchema = z.object({
     .default('development'),
   PORT: z.coerce.number().int().positive().default(4010),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
-  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'fatal']).default('info'),
+  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  LOG_FORMAT: z.enum(['text', 'json']).default('text'),
+  LOG_DIR: z.string().optional(),
   MAX_BATCH_SIZE: z.coerce.number().int().min(1).max(1000).default(500),
   DEFAULT_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(120),
   AUDIT_API_KEYS_JSON: z.string().default('[]'),
@@ -29,7 +34,7 @@ const envSchema = z.object({
 function loadValidatedEnv() {
   const parsed = envSchema.safeParse(process.env);
   if (!parsed.success) {
-    console.error('Invalid environment configuration:', parsed.error.format());
+    logger.error('Invalid environment configuration', parsed.error.format());
     process.exit(1);
   }
 
@@ -38,12 +43,12 @@ function loadValidatedEnv() {
     const rawJson = JSON.parse(parsed.data.AUDIT_API_KEYS_JSON);
     const keysResult = z.array(apiContextSchema).safeParse(rawJson);
     if (!keysResult.success) {
-      console.error('Invalid AUDIT_API_KEYS_JSON:', keysResult.error.format());
+      logger.error('Invalid AUDIT_API_KEYS_JSON', keysResult.error.format());
       process.exit(1);
     }
     apiKeys = keysResult.data;
   } catch (err) {
-    console.error('Failed to parse AUDIT_API_KEYS_JSON as JSON:', err);
+    logger.error('Failed to parse AUDIT_API_KEYS_JSON as JSON', err);
     process.exit(1);
   }
 
@@ -51,7 +56,6 @@ function loadValidatedEnv() {
     nodeEnv: parsed.data.NODE_ENV,
     port: parsed.data.PORT,
     databaseUrl: parsed.data.DATABASE_URL,
-    logLevel: parsed.data.LOG_LEVEL,
     maxBatchSize: parsed.data.MAX_BATCH_SIZE,
     defaultRateLimitPerMin: parsed.data.DEFAULT_RATE_LIMIT_PER_MIN,
     apiKeys,

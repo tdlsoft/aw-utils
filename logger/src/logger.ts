@@ -31,7 +31,7 @@ function createLoggerFactory({
     info.calledAt = new Date();
     info.context = getContext();
     if (info.level === 'error') info.callStack = callSite();
-    return write.call(this, info, ...rest);
+    return write.apply(this, [info, ...rest] as unknown as Parameters<typeof write>);
   };
 
   const createLogger = ((filename: string) => base.child({ loggerModule: path.basename(filename) })) as CreateLogger;

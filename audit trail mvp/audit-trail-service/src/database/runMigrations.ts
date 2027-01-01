@@ -1,6 +1,8 @@
-import { logger } from '../common/logger';
+import { createLogger } from '../common/logger';
 import { runMigrationsWithLock } from './migrator';
 import { sequelize } from './sequelize';
+
+const logger = createLogger(__filename);
 
 async function main(): Promise<void> {
   try {
@@ -14,5 +16,5 @@ async function main(): Promise<void> {
 
 main().catch((err) => {
   logger.error('Migration failed', err);
-  process.exit(1);
+  process.exitCode = 1;
 });

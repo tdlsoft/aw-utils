@@ -1,4 +1,7 @@
+import { createLogger } from '../common/logger';
 import { sequelize } from './sequelize';
+
+const logger = createLogger(__filename);
 
 const DEV_KEYS = [
   {
@@ -34,13 +37,13 @@ async function seedDevKeys(): Promise<void> {
       { bind: [key.name, key.keyHash, key.scopes] }
     );
   }
-  console.log(`Seeded ${DEV_KEYS.length} dev API keys.`);
+  logger.info(`Seeded ${DEV_KEYS.length} dev API keys`);
 }
 
 seedDevKeys()
   .catch((err) => {
-    console.error('Failed to seed dev API keys:', err);
-    process.exit(1);
+    logger.error('Failed to seed dev API keys', err);
+    process.exitCode = 1;
   })
   .finally(async () => {
     await sequelize.close();

@@ -38,9 +38,10 @@ export const auditTrailClient = createAuditTrailClient({
   apiKey: process.env.AUDIT_API_KEY!,      // Scoped WRITE or READ key
   serviceName: 'core-api',                 // Must match allowedServices on the key
   timeoutMs: 3000,                         // Optional (default: 3000 ms)
-  // Optional: integrate with @aw-utils/logger
-  // logger,
-  // getCorrelationId: () => logger.getCorrelationId(),
+  // Optional: log failures through @aw-utils/logger
+  // logger: createLogger(__filename),
+  // Optional: the current request's ID, from wherever your application keeps it
+  // getCorrelationId: () => requestStore.getStore()?.requestId,
 });
 ```
 
@@ -141,7 +142,7 @@ const history = await auditTrailClient.queryAuditTrail({
      ```ts
      import { Global, Module } from '@nestjs/common';
      import { createAuditTrailClient } from '@aw-utils/audit-trail-client';
-     import { getLogContext } from '@aw-utils/logger/server';
+     import { createLogger } from '../utils/logger'; // your @aw-utils/logger factory
 
      export const AUDIT_TRAIL_CLIENT = 'AUDIT_TRAIL_CLIENT';
 
@@ -156,7 +157,7 @@ const history = await auditTrailClient.queryAuditTrail({
                apiKey: process.env.AUDIT_API_KEY!,
                serviceName: '<project_name>',
                timeoutMs: 3000,
-               getCorrelationId: () => getLogContext()?.correlationId,
+               logger: createLogger(__filename),
              }),
          },
        ],
@@ -165,6 +166,11 @@ const history = await auditTrailClient.queryAuditTrail({
      export class AuditModule {}
      ```
      Import `AuditModule` in `app.module.ts`, then inject `@Inject(AUDIT_TRAIL_CLIENT)` in your services and call `await this.auditClient.saveAuditTrail(...)` (or `saveAuditTrailBatch(...)` for bulk operations).
+
+---
+
+## Correlation ID
+The client sends `event.correlationId`, or else the value returned by `getCorrelationId`. It does not read it from `@aw-utils/logger`, which has no way to read its context, so keep the request ID where your application can read it (for example your own `AsyncLocalStorage`).
 
 ---
 

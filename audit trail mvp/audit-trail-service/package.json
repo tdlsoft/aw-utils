@@ -1,5 +1,5 @@
 {
-  "name": "audit-trail-service",
+  "name": "@aw-utils/audit-trail-service",
   "version": "1.0.0",
   "description": "Standalone, domain-agnostic Audit Trail REST API service (Appwizer Solutions)",
   "main": "dist/index.js",

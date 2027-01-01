@@ -29,7 +29,7 @@ The system follows the **REST Today → Message Queue Later** architecture and i
 - **4-Layer Unidirectional Flow:** `Routes → Controller → Service → Repository → DB` (controllers contain zero SQL or business logic; repositories contain only parameterized SQL).
 - **Strict TypeScript:** `"strict": true` with typed DTOs and Zod validation at boundaries.
 - **Fail-Fast Configuration:** Validates `PORT`, `DATABASE_URL`, `LOG_LEVEL`, and `AUDIT_API_KEYS_JSON` at startup; exits immediately if misconfigured.
-- **Observability:** Automatic `x-correlation-id` propagation and structured JSON logging (`src/common/logger.ts`).
+- **Observability:** Automatic `x-correlation-id` propagation and logging via `@aw-utils/logger`, JSON with `LOG_FORMAT=json` (`src/common/logger.ts`).
 - **Immutability & Least Privilege:** `audit_trail` is append-only; the service DB role (`audit_service_role`) has only `INSERT` and `SELECT` privileges (`UPDATE`, `DELETE`, `TRUNCATE` are revoked).
 - **Graceful Shutdown:** Handles `SIGTERM` / `SIGINT` by closing the HTTP server and PostgreSQL pool cleanly.
 
@@ -59,8 +59,8 @@ The system follows the **REST Today → Message Queue Later** architecture and i
 | Layer / File | Purpose |
 | :--- | :--- |
 | `src/config/env.ts` | Fail-fast Zod validation for `.env` and `AUDIT_API_KEYS_JSON`. |
-| `src/common/logger.ts` | Structured JSON logger respecting `LOG_LEVEL`. |
-| `src/common/middleware/correlationId.ts` | Reads/generates `x-correlation-id` and logs request duration. |
+| `src/common/logger.ts` | Shared `@aw-utils/logger` factory (`LOG_LEVEL`, `LOG_FORMAT`, `LOG_DIR`). |
+| `src/common/middleware/requestContext.ts` | Reads/generates `x-correlation-id` and logs request duration. |
 | `src/common/errors/domainError.ts` | Typed `DomainError` (`UNAUTHORIZED`, `FORBIDDEN`, `VALIDATION_ERROR`, `INVALID_QUERY`, `RATE_LIMIT_EXCEEDED`, etc.). |
 | `src/common/middleware/errorHandler.ts` | Global Express error handler mapping errors to `{ errorCode, message, details? }`. |
 | `src/middleware/auth.ts` | Validates `x-api-key` via SHA-256 hash and enforces `WRITE` / `READ` / `ADMIN` scope. |
@@ -160,8 +160,8 @@ export const auditTrailClient = createAuditTrailClient({
   apiKey: process.env.AUDIT_API_KEY!,
   serviceName: '<project_name>',
   timeoutMs: 3000,
-  // Optional: integrate with @aw-utils/logger
-  // getCorrelationId: () => logger.getCorrelationId(),
+  // Optional: the current request's ID, from wherever your application keeps it
+  // getCorrelationId: () => requestStore.getStore()?.requestId,
 });
 ```
 Record events wherever business mutations occur:

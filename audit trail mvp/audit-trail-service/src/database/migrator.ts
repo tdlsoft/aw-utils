@@ -1,6 +1,9 @@
 import path from 'path';
 import { Umzug, SequelizeStorage } from 'umzug';
+import { createLogger } from '../common/logger';
 import { sequelize } from './sequelize';
+
+const logger = createLogger(__filename);
 
 const MIGRATION_ADVISORY_LOCK_ID = 98234101;
 
@@ -10,7 +13,12 @@ export const migrator = new Umzug({
   },
   context: sequelize,
   storage: new SequelizeStorage({ sequelize }),
-  logger: console,
+  logger: {
+    debug: (event) => logger.debug('Umzug', event),
+    info: (event) => logger.info('Umzug', event),
+    warn: (event) => logger.warn('Umzug', event),
+    error: (event) => logger.error('Umzug', event),
+  },
 });
 
 /**

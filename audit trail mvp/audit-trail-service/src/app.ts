@@ -1,7 +1,6 @@
 import express from 'express';
-import { createExpressLogMiddleware } from '@aw-utils/logger';
-import { logger } from './common/logger';
 import { globalErrorHandler } from './common/middleware/errorHandler';
+import { requestContext } from './common/middleware/requestContext';
 import { AuditEventController } from './controllers/auditEvent.controller';
 import { HealthController } from './controllers/health.controller';
 import { createAuditEventsRouter } from './routes/auditEvents';
@@ -11,7 +10,7 @@ import { AuditEventService } from './services/auditEvent.service';
 export function createApp(service: AuditEventService = new AuditEventService()) {
   const app = express();
 
-  app.use(createExpressLogMiddleware({ logger, logHttpRequests: true }));
+  app.use(requestContext);
   app.use(express.json({ limit: '1mb' }));
 
   const healthController = new HealthController(service);

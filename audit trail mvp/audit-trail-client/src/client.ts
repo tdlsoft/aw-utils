@@ -11,20 +11,6 @@ import {
 
 const DEFAULT_TIMEOUT_MS = 3000;
 
-function tryReadLoggerCorrelationId(): string | undefined {
-  try {
-    // Optional soft integration: avoids hard dependency on @aw-utils/logger
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const awLogger = require('@aw-utils/logger') as {
-      getLogContext?: () => { correlationId?: string } | undefined;
-    };
-    const cid = awLogger?.getLogContext?.()?.correlationId;
-    return typeof cid === 'string' && cid.length > 0 ? cid : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export function createAuditTrailClient(
   config: AuditTrailClientConfig
 ): AuditTrailClient {
@@ -39,11 +25,7 @@ export function createAuditTrailClient(
       ...event,
       eventUuid: event.eventUuid ?? crypto.randomUUID(),
       serviceName: config.serviceName,
-      correlationId:
-        event.correlationId ??
-        config.getCorrelationId?.() ??
-        tryReadLoggerCorrelationId() ??
-        undefined,
+      correlationId: event.correlationId ?? config.getCorrelationId?.(),
       occurredAt: event.occurredAt ?? new Date().toISOString(),
     };
   }

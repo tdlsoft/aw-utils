@@ -1,7 +1,9 @@
 import { app } from './app';
-import { logger } from './common/logger';
+import { createLogger } from './common/logger';
 import { env } from './config/env';
 import { sequelize } from './database/sequelize';
+
+const logger = createLogger(__filename);
 
 const server = app.listen(env.port, () => {
   logger.info('audit-trail-service started', {
@@ -36,7 +38,7 @@ async function shutdown(signal: string): Promise<void> {
 
   // Force exit if in-flight requests hang beyond 10s
   setTimeout(() => {
-    logger.fatal('Forced shutdown after timeout');
+    logger.error('Forced shutdown after timeout');
     process.exit(1);
   }, 10_000).unref();
 }
