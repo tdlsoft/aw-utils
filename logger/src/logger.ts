@@ -26,7 +26,7 @@ function createLoggerFactory({
 
   // Capture time, context and call stack at the log call: formatting can run later.
   // Child loggers write through base.write, so this covers all of them.
-  const write = base.write;
+  const write = base.write as (info: any, ...rest: any[]) => boolean;
   base.write = function (info: any, ...rest: any[]) {
     info.calledAt = new Date();
     info.context = getContext();
