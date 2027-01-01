@@ -10,7 +10,6 @@ export interface AuditTrailClientConfig {
   apiKey: string;
   serviceName: string;
   timeoutMs?: number;
-  logger?: AuditLogger;
   getCorrelationId?: () => string | undefined;
 }
 

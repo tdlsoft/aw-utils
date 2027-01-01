@@ -8,13 +8,6 @@ Lightweight, zero-dependency TypeScript/Node.js client package for publishing an
 ---
 
 ## Installation
-
-**Local / Monorepo Development:**
-```powershell
-npm install "E:\appwizer\audit trail mvp\audit-trail-client"
-```
-
-**Private Registry (Production):**
 ```bash
 npm install @aw-utils/audit-trail-client
 ```

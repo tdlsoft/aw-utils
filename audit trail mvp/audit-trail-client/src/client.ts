@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { logger } from './loggerUtil';
 import {
   AuditTrailClient,
   AuditTrailClientConfig,
@@ -16,10 +17,7 @@ export function createAuditTrailClient(
 ): AuditTrailClient {
   const baseUrl = config.baseUrl.replace(/\/+$/, '');
   const timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const logger = config.logger ?? {
-    error: (msg: string, meta?: unknown) => console.error(msg, meta),
-  };
-
+  
   function enrichEvent(event: AuditTrailEventInput) {
     return {
       ...event,
@@ -32,7 +30,8 @@ export function createAuditTrailClient(
 
   async function requestWithTimeout(
     path: string,
-    init: RequestInit
+    init: RequestInit,
+    details: Record<string, unknown>
   ): Promise<Response> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -46,6 +45,16 @@ export function createAuditTrailClient(
           ...(init.headers ?? {}),
         },
       });
+    } catch (err) {
+      // Only our timer aborts the request, so an aborted signal means a timeout
+      if (controller.signal.aborted) {
+        logger.error(
+          'Audit trail service request timed out',
+          { timeoutMs, ...details },
+          err
+        );
+      }
+      throw err;
     } finally {
       clearTimeout(timer);
     }
@@ -61,6 +70,13 @@ export function createAuditTrailClient(
         const res = await requestWithTimeout('/api/v1/audit-trail-events', {
           method: 'POST',
           body: JSON.stringify(payload),
+        }, {
+          tenantId: payload.tenantId,
+          eventUuid: payload.eventUuid,
+          action: payload.action,
+          resourceType: payload.resourceType,
+          resourceId: payload.resourceId,
+          correlationId: payload.correlationId,
         });
 
         const data = (await res.json()) as Record<string, unknown>;
@@ -114,6 +130,10 @@ export function createAuditTrailClient(
           {
             method: 'POST',
             body: JSON.stringify({ events: enriched }),
+          },
+          {
+            batchSize: enriched.length,
+            eventUuids: enriched.map((event) => event.eventUuid),
           }
         );
 
@@ -162,7 +182,8 @@ export function createAuditTrailClient(
 
       const res = await requestWithTimeout(
         `/api/v1/audit-trail-events?${params.toString()}`,
-        { method: 'GET' }
+        { method: 'GET' },
+        { filters }
       );
 
       const data = (await res.json()) as QueryAuditTrailResult & {

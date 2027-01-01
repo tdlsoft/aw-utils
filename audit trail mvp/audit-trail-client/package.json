@@ -18,7 +18,11 @@
   },
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test"
+  },
+  "dependencies": {
+    "@aw-utils/logger": "file:../../logger"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",
