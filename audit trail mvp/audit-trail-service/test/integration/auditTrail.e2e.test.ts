@@ -3,9 +3,9 @@ import request from 'supertest';
 import { createAuditTrailClient } from '../../../audit-trail-client/src/index';
 import { createApp } from '../../src/app';
 import { sequelize } from '../../src/database/sequelize';
+import { env } from '../../src/config/env';
 
-const WRITE_KEY = 'aw_write_dev_core_api_key';
-const READ_KEY = 'aw_read_dev_admin_key';
+const API_KEY = env.apiKey;
 
 describe('Audit Trail Service HTTP Integration (E2E)', () => {
   const app = createApp();
@@ -14,15 +14,10 @@ describe('Audit Trail Service HTTP Integration (E2E)', () => {
     await sequelize.close();
   });
 
-  it('GET /health/live and GET /health/ready return 200 OK', async () => {
-    const liveRes = await request(app).get('/health/live');
-    expect(liveRes.status).toBe(200);
-    expect(liveRes.body.status).toBe('ok');
-    expect(liveRes.headers['x-correlation-id']).toBeDefined();
-
-    const readyRes = await request(app).get('/health/ready');
-    expect(readyRes.status).toBe(200);
-    expect(readyRes.body).toMatchObject({ status: 'ok', database: 'connected' });
+  it('GET /health returns 200 OK', async () => {
+    const res = await request(app).get('/health');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ status: 'ok' });
   });
 
   it('enforces 401 Unauthorized when x-api-key is missing or invalid', async () => {
@@ -57,7 +52,7 @@ describe('Audit Trail Service HTTP Integration (E2E)', () => {
 
     const createRes = await request(app)
       .post('/api/v1/audit-trail-events')
-      .set('x-api-key', WRITE_KEY)
+      .set('x-api-key', API_KEY)
       .set('x-correlation-id', 'test-corr-123')
       .send(payload);
 
@@ -71,7 +66,7 @@ describe('Audit Trail Service HTTP Integration (E2E)', () => {
 
     const dupRes = await request(app)
       .post('/api/v1/audit-trail-events')
-      .set('x-api-key', WRITE_KEY)
+      .set('x-api-key', API_KEY)
       .send(payload);
 
     expect(dupRes.status).toBe(200);
@@ -83,7 +78,7 @@ describe('Audit Trail Service HTTP Integration (E2E)', () => {
 
     const queryRes = await request(app)
       .get(`/api/v1/audit-trail-events?tenantId=1&resourceId=${payload.resourceId}`)
-      .set('x-api-key', READ_KEY);
+      .set('x-api-key', API_KEY);
 
     expect(queryRes.status).toBe(200);
     expect(queryRes.body.totalCount).toBe(1);
@@ -125,7 +120,7 @@ describe('Audit Trail Service HTTP Integration (E2E)', () => {
 
     const res1 = await request(app)
       .post('/api/v1/audit-trail-events/batch')
-      .set('x-api-key', WRITE_KEY)
+      .set('x-api-key', API_KEY)
       .send(batchPayload);
 
     expect(res1.status).toBe(201);
@@ -133,7 +128,7 @@ describe('Audit Trail Service HTTP Integration (E2E)', () => {
 
     const res2 = await request(app)
       .post('/api/v1/audit-trail-events/batch')
-      .set('x-api-key', WRITE_KEY)
+      .set('x-api-key', API_KEY)
       .send(batchPayload);
 
     expect(res2.status).toBe(201);
@@ -171,7 +166,7 @@ describe('Audit Trail Service HTTP Integration (E2E)', () => {
 
     const res = await request(app)
       .post('/api/v1/audit-trail-events/batch')
-      .set('x-api-key', WRITE_KEY)
+      .set('x-api-key', API_KEY)
       .send(badBatch);
 
     expect(res.status).toBe(400);
@@ -180,7 +175,7 @@ describe('Audit Trail Service HTTP Integration (E2E)', () => {
     // Verify the valid item in the rejected batch was NOT inserted
     const checkRes = await request(app)
       .get(`/api/v1/audit-trail-events?tenantId=1&resourceId=${resourceId}`)
-      .set('x-api-key', READ_KEY);
+      .set('x-api-key', API_KEY);
 
     expect(checkRes.status).toBe(200);
     expect(checkRes.body.totalCount).toBe(0);
@@ -190,7 +185,7 @@ describe('Audit Trail Service HTTP Integration (E2E)', () => {
   it('returns 400 INVALID_QUERY when tenantId is missing and supports correlationId/date filters', async () => {
     const missingTenant = await request(app)
       .get('/api/v1/audit-trail-events')
-      .set('x-api-key', READ_KEY);
+      .set('x-api-key', API_KEY);
 
     expect(missingTenant.status).toBe(400);
     expect(missingTenant.body.errorCode).toBe('INVALID_QUERY');
@@ -200,7 +195,7 @@ describe('Audit Trail Service HTTP Integration (E2E)', () => {
 
     await request(app)
       .post('/api/v1/audit-trail-events')
-      .set('x-api-key', WRITE_KEY)
+      .set('x-api-key', API_KEY)
       .send({
         eventUuid,
         tenantId: 1,
@@ -217,7 +212,7 @@ describe('Audit Trail Service HTTP Integration (E2E)', () => {
       .get(
         `/api/v1/audit-trail-events?tenantId=1&correlationId=${correlationId}&fromDate=2026-12-22T12:00:00Z&toDate=2026-12-22T13:00:00Z`
       )
-      .set('x-api-key', READ_KEY);
+      .set('x-api-key', API_KEY);
 
     expect(filtered.status).toBe(200);
     expect(filtered.body.totalCount).toBe(1);
@@ -238,10 +233,9 @@ describe('Audit Trail Service HTTP Integration (E2E)', () => {
   it('client returns non-blocking AUDIT_SERVICE_UNREACHABLE fallback when service is down', async () => {
     const unreachableClient = createAuditTrailClient({
       baseUrl: 'http://127.0.0.1:59999',
-      apiKey: WRITE_KEY,
+      apiKey: API_KEY,
       serviceName: 'core-api',
       timeoutMs: 300,
-      logger: { error: jest.fn() },
     });
 
     const result = await unreachableClient.saveAuditTrail({

@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
-import { DomainError } from '../errors/domainError';
+import { ApiError } from '../errors/apiError';
 import { QueryAuditTrailInput } from '../../schemas/auditEvent';
 
 export type ValidationSource = 'body' | 'query' | 'params';
@@ -27,7 +27,7 @@ export function validateRequest<T extends z.ZodTypeAny>(
       const missingTenant = isQuery && !req.query.tenantId;
 
       next(
-        new DomainError(
+        new ApiError(
           400,
           isQuery ? 'INVALID_QUERY' : 'VALIDATION_ERROR',
           missingTenant

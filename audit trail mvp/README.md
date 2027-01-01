@@ -4,7 +4,6 @@ Standalone, domain-agnostic Audit Trail System based on `Audit_Trail_Service_Des
 
 ## Structure
 
-- `migrations/` — PostgreSQL DDL (`001_init_audit_trail.sql`) with range-partitioned `audit_trail` table, indexes, `DEFAULT` safety partition, and least-privilege `audit_service_role` (INSERT/SELECT only).
 - `docker-compose.yml` — Optional PostgreSQL 16 Docker setup (port `5433`) if you don't use a local PostgreSQL instance.
 - `audit-trail-service/` — Standalone Express + TypeScript REST API (`POST /api/v1/audit-trail-events`, `POST /api/v1/audit-trail-events/batch`, `GET /api/v1/audit-trail-events`, `GET /health`).
 - `audit-trail-client/` — `@aw-utils/audit-trail-client` npm package (`createAuditTrailClient`, `saveAuditTrail`, `saveAuditTrailBatch`, `queryAuditTrail`) with non-blocking failure fallback.
@@ -13,7 +12,7 @@ Standalone, domain-agnostic Audit Trail System based on `Audit_Trail_Service_Des
 ## Quick Start
 
 1. **PostgreSQL Setup (Local PostgreSQL `5432` — Recommended):**
-   - Create database `audit_trail_db` and run `migrations/001_init_audit_trail.sql` on your local PostgreSQL (`localhost:5432`).
+   - Create database `audit_trail_db` on your local PostgreSQL (`localhost:5432`), then apply the schema with `npm run migrate` from `audit-trail-service/`, with `DATABASE_URL` set to an admin user (`audit_service_role` cannot create tables).
    - *(Optional, if using Docker instead of local Postgres: `docker compose up -d` and set port `5433` in `audit-trail-service/.env`.)*
 
 2. **Start `audit-trail-service`:**

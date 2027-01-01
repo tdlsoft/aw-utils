@@ -1,11 +1,11 @@
 import 'reflect-metadata';
 import { Sequelize } from 'sequelize-typescript';
 import { env } from '../config/env';
-import { AuditApiKeyModel, AuditTrailModel } from '../models';
+import { AuditTrailModel } from '../models';
 
 export const sequelize = new Sequelize(env.databaseUrl, {
   dialect: 'postgres',
-  models: [AuditTrailModel, AuditApiKeyModel],
+  models: [AuditTrailModel],
   logging: false,
   pool: {
     max: 20,

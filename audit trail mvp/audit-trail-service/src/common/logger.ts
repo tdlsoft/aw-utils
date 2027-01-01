@@ -1,6 +1,9 @@
 import dotenv from 'dotenv';
 import { createLoggerFactory, LoggerOptions } from '@aw-utils/logger';
 
+// The service imports the logger library only through this file
+export { runWithContext, setContext } from '@aw-utils/logger';
+
 // Reads process.env directly, not config/env: the archive job runs without DATABASE_URL
 dotenv.config();
 

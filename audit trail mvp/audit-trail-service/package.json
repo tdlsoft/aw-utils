@@ -9,14 +9,13 @@
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "migrate": "tsx src/database/runMigrations.ts",
-    "seed:dev-keys": "tsx src/database/seedDevKeys.ts",
     "partitions:ensure": "tsx src/jobs/runPartitionManager.ts",
     "archive:run": "tsx src/jobs/runArchive.ts",
     "test": "jest",
     "test:unit": "jest test/unit",
     "test:integration": "jest test/integration",
     "simulate": "tsx ../simulation/runSimulation.ts",
-    "keygen": "node -e \"const c=require('crypto'),a=process.argv[1],k=(!a||['write','read','admin'].includes(a.toLowerCase()))?'aw_'+(a||'write').toLowerCase()+'_'+c.randomBytes(12).toString('hex'):a;console.log('Key:',k);console.log('SHA-256:',c.createHash('sha256').update(k).digest('hex'));\""
+    "keygen": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
   },
   "dependencies": {
     "@aw-utils/logger": "file:../../logger",

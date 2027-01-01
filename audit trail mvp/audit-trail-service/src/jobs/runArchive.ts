@@ -1,7 +1,6 @@
 import dotenv from 'dotenv';
-import { runWithContext } from '@aw-utils/logger';
 import { Sequelize } from 'sequelize-typescript';
-import { createLogger } from '../common/logger';
+import { createLogger, runWithContext } from '../common/logger';
 import { archiveExpiredPartitions } from './archiveAuditTrail';
 
 dotenv.config();

@@ -1,8 +1,7 @@
 import { AsyncResource } from 'async_hooks';
 import { randomUUID } from 'crypto';
 import { Request, Response, NextFunction } from 'express';
-import { runWithContext } from '@aw-utils/logger';
-import { createLogger } from '../logger';
+import { createLogger, runWithContext } from '../logger';
 
 const logger = createLogger(__filename);
 
@@ -13,7 +12,7 @@ const logger = createLogger(__filename);
 export function requestContext(req: Request, res: Response, next: NextFunction): void {
   const startMs = Date.now();
   const correlationId = req.header('x-correlation-id')?.trim() || randomUUID();
-  res.setHeader('x-correlation-id', correlationId);
+  // res.setHeader('x-correlation-id', correlationId);
 
   runWithContext({ correlationId }, () => {
     // bind: the 'finish' event would otherwise run outside this context
@@ -21,7 +20,7 @@ export function requestContext(req: Request, res: Response, next: NextFunction):
       'finish',
       AsyncResource.bind(() => {
         const durationMs = Date.now() - startMs;
-        logger.info(`${req.method} ${req.originalUrl} ${res.statusCode} (${durationMs}ms)`, {
+        logger.debug(`${req.method} ${req.originalUrl} ${res.statusCode} (${durationMs}ms)`, {
           statusCode: res.statusCode,
           durationMs,
           ipAddress: req.ip,

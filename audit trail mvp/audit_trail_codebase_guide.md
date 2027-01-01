@@ -12,15 +12,14 @@ flowchart TD
     B -->|"POST / GET + x-api-key"| C["Express App (audit-trail-service/src/app.ts)"]
     C --> D["requestContext (@aw-utils/logger + x-correlation-id)"]
     D --> E["express.json({ limit: '1mb' })"]
-    E --> F["requireApiKey (SHA-256 + 60s cache + DB/env fallback)"]
-    F --> G["requireScope('write' | 'read') (403 if missing)"]
-    G --> H["perKeyRateLimit (in-memory bucket / keyHash, 429)"]
-    H --> I["validateRequest (Zod schema, 400)"]
-    I --> J["AuditEventController (assertKeyCanAccess: tenantId + serviceName)"]
-    J --> K["AuditEventService (batch cap + redactSensitiveFields)"]
-    K --> L["AuditEventRepository (raw SQL + ON CONFLICT DO NOTHING)"]
-    L --> M["PostgreSQL: audit_trail (monthly range-partitioned, append-only)"]
-    C -.->|"Errors"| N["globalErrorHandler (DomainError / 413 / 400 / 500)"]
+    E --> F["authenticateRequest (AUDIT_API_KEY)"]
+    F --> H["applyRateLimit (in-memory, 429)"]
+    G --> I["validateRequest (Zod schema, 400)"]
+    H --> J["AuditEventController"]
+    I --> K["AuditEventService (batch cap + redactSensitiveFields)"]
+    J --> L["AuditEventRepository (raw SQL + ON CONFLICT DO NOTHING)"]
+    K --> M["PostgreSQL: audit_trail (monthly range-partitioned, append-only)"]
+    C -.->|"Errors"| N["globalErrorHandler (ApiError / 413 / 400 / 500)"]
 ```
 
 **Core design principles:**
@@ -36,10 +35,6 @@ flowchart TD
 ```text
 audit trail mvp/
 ├── docker-compose.yml                        # Local Postgres 16 container (port 5433 -> 5432)
-├── migrations/
-│   ├── 001_init_audit_trail.sql              # Partitioned audit_trail table, indexes, audit_service_role
-│   ├── 002_create_audit_api_keys.sql         # audit_api_keys table (no hardcoded dev keys)
-│   └── 003_add_api_key_scopes.sql            # scopes, allowed_service_names, allowed_tenant_ids
 ├── simulation/
 │   ├── AuditTrailSimulator.ts                # End-to-end simulator using @aw-utils/audit-trail-client
 │   └── runSimulation.ts                      # Entry point (`npm run simulate`)
@@ -52,34 +47,31 @@ audit trail mvp/
     ├── src/
     │   ├── index.ts                          # Server boot + SIGTERM/SIGINT graceful shutdown
     │   ├── app.ts                            # Express app wiring + middleware order
-    │   ├── config/env.ts                     # Zod-validated env config + AUDIT_API_KEYS_JSON
+    │   ├── config/env.ts                     # Zod-validated env config
     │   ├── common/
     │   │   ├── logger.ts                     # Shared @aw-utils/logger factory
-    │   │   ├── errors/domainError.ts         # Typed HTTP error class
+    │   │   ├── errors/apiError.ts         # Typed HTTP error class
     │   │   └── middleware/
-    │   │       ├── auth.ts                   # requireApiKey, requireScope, assertKeyCanAccess
-    │   │       ├── rateLimit.ts              # perKeyRateLimit (429)
+    │   │       ├── auth.ts                   # authenticateRequest
+    │   │       ├── rateLimiter.ts            # applyRateLimit (429)
     │   │       ├── validate.ts               # Zod request validation (400)
-    │   │       └── errorHandler.ts           # globalErrorHandler (DomainError / 413 / 400 / 500)
+    │   │       └── errorHandler.ts           # globalErrorHandler (ApiError / 413 / 400 / 500)
     │   ├── database/
     │   │   ├── sequelize.ts                  # Shared Sequelize instance
     │   │   ├── migrator.ts                   # Umzug + PostgreSQL advisory lock
     │   │   ├── runMigrations.ts              # CLI migration runner
-    │   │   └── seedDevKeys.ts                # Dev-only key seeder (refuses production)
-    │   ├── migrations/                       # Forward-only Umzug TS wrappers (001, 002, 003)
-    │   ├── models/                           # Sequelize models (audit_trail, audit_api_keys)
+    │   ├── migrations/                       # Forward-only Umzug migration (001, SQL inline)
+    │   ├── models/                           # Sequelize models (audit_trail)
     │   ├── schemas/auditEvent.ts             # Zod schemas (single, batch, query)
     │   ├── utils/sanitize.ts                 # Secret & PII masking (oldValue, newValue, metadata)
     │   ├── repositories/
     │   │   ├── auditEvent.repository.ts      # Parameterized SQL insert, batch tx, filtered query
-    │   │   └── apiKey.repository.ts          # Active API key lookup by SHA-256 hash
     │   ├── services/auditEvent.service.ts    # Batch size check, sanitization, repo delegation
     │   ├── controllers/
-    │   │   ├── auditEvent.controller.ts      # HTTP handlers + scope/tenant/service checks
-    │   │   └── health.controller.ts          # live & ready handlers
+    │   │   └── auditEvent.controller.ts      # HTTP handlers
     │   ├── routes/
     │   │   ├── auditEvents.ts                # POST /, POST /batch, GET /
-    │   │   └── health.ts                     # GET /health, /health/live, /health/ready
+    │   │   └── health.ts                     # GET /health
     │   └── jobs/
     │       ├── partitionManager.ts           # Creates upcoming monthly partitions
     │       ├── runPartitionManager.ts        # CLI (`npm run partitions:ensure`)
@@ -95,15 +87,14 @@ audit trail mvp/
 ## 3. Startup & Shutdown Flow (`src/index.ts`, `src/config/env.ts`, `src/app.ts`)
 
 ### 3.1 `src/config/env.ts`
-- Validates `NODE_ENV`, `PORT` (default `4010`), `DATABASE_URL`, `LOG_LEVEL`, `MAX_BATCH_SIZE` (default `500`, max `1000`), `DEFAULT_RATE_LIMIT_PER_MIN` (default `120`), and `AUDIT_API_KEYS_JSON` using **Zod**.
-- Fails fast (`process.exit(1)`) if any required env var or JSON API key entry is invalid.
-- Each fallback API key entry supports `{ name, keyHash, rateLimitPerMin?, scopes?, allowedServiceNames?, allowedTenantIds? }` (`scopes` defaults to `['write']`).
+- Validates `NODE_ENV`, `PORT` (default `4010`), `DATABASE_URL`, `LOG_LEVEL`, `MAX_BATCH_SIZE` (default `500`, max `1000`), `DEFAULT_RATE_LIMIT_PER_MIN` (default `120`), and `AUDIT_API_KEY` (at least 16 characters) using **Zod**.
+- Fails fast (`process.exit(1)`) if any required env var is invalid.
 
 ### 3.2 `src/app.ts`
 Registers middleware in strict order:
 1. `requestContext` (`src/common/middleware/requestContext.ts`) — reads/generates `x-correlation-id`, starts an `@aw-utils/logger` context with `runWithContext`, and logs every finished HTTP request with duration and status.
 2. `express.json({ limit: '1mb' })` — enforces 1 MB body cap (`413 PAYLOAD_TOO_LARGE` if exceeded).
-3. Health router (`/health`, `/health/live`, `/health/ready`).
+3. Health router (`/health`).
 4. Audit events router (`/api/v1/audit-trail-events`).
 5. `globalErrorHandler` — registered **last** so it catches errors from every route and middleware.
 
@@ -118,31 +109,22 @@ Registers middleware in strict order:
 
 ## 4. Security & Middleware Pipeline (`src/common/middleware/`)
 
-### 4.1 `auth.ts` — Authentication + Scoping + Tenant/Service Isolation
-1. **`requireApiKey`**:
-   - Reads `x-api-key` header (missing → `401 UNAUTHORIZED`).
-   - Hashes raw key with **SHA-256** (raw keys are never stored in DB or memory).
-   - Checks a **60-second in-memory cache** (`keyCache`) keyed by hash to avoid a DB query on every request.
-   - On cache miss: queries `audit_api_keys` (`apiKeyRepo.findActiveByHash(hash)`), falling back to `env.apiKeys` (`AUDIT_API_KEYS_JSON`) if DB lookup fails or key isn't in DB.
-   - Attaches `req.apiContext` (`name`, `keyHash`, `scopes`, `rateLimitPerMin`, `allowedServiceNames`, `allowedTenantIds`).
-2. **`requireScope('read' | 'write')`**:
-   - Enforces write-only keys on `POST` routes and read-only keys on `GET` routes. Missing scope → `403 FORBIDDEN`.
-3. **`assertKeyCanAccess(apiContext, { tenantId, serviceName? })`**:
-   - If `allowedTenantIds` is set on the key, rejects any request targeting another `tenantId` (`403 FORBIDDEN`).
-   - If `allowedServiceNames` is set on the key, rejects any request claiming another `serviceName` (`403 FORBIDDEN`).
+### 4.1 `auth.ts` — Authentication
+- **`authenticateRequest`** reads the `x-api-key` header and compares it with `env.apiKey` (`AUDIT_API_KEY`) using `crypto.timingSafeEqual`.
+- A missing or wrong key returns `401 UNAUTHORIZED`.
 
-### 4.2 `rateLimit.ts` — Per-Key Rate Limiting
-- Maintains an in-memory fixed 60-second window bucket per `keyHash`.
-- Uses `apiContext.rateLimitPerMin` if overridden on the key, otherwise `env.defaultRateLimitPerMin` (`120`).
-- Exceeding the limit returns `429 RATE_LIMIT_EXCEEDED`.
+### 4.2 `rateLimiter.ts` — Rate Limiting
+- Keeps one in-memory fixed 60-second window, shared by all callers.
+- The limit is `env.defaultRateLimitPerMin` (`120`).
+- Exceeding it returns `429 RATE_LIMIT_EXCEEDED`.
 
 ### 4.3 `validate.ts` — Zod Request Validation
 - Runs `schema.safeParse(req[source])`.
-- On failure, forwards a `DomainError(400, ...)` with field-level `details[]` (`INVALID_QUERY` for query params with explicit `"tenantId is required"` message, `VALIDATION_ERROR` for request body).
+- On failure, forwards an `ApiError(400, ...)` with field-level `details[]` (`INVALID_QUERY` for query params with explicit `"tenantId is required"` message, `VALIDATION_ERROR` for request body).
 - On success: stores parsed query on `req.validatedQuery` (since `req.query` is read-only/typed separately in Express 5 types) or replaces `req.body`.
 
 ### 4.4 `errorHandler.ts` — Unified Error Responses
-- `DomainError` → uses its `statusCode`, `errorCode`, `message`, and optional `details`.
+- `ApiError` → uses its `statusCode`, `errorCode`, `message`, and optional `details`.
 - Express body-parser `entity.too.large` → `413 PAYLOAD_TOO_LARGE`.
 - Express body-parser `entity.parse.failed` → `400 VALIDATION_ERROR`.
 - Unexpected errors → logs stack trace via `@aw-utils/logger` with `correlationId`, returns safe `500 INTERNAL_ERROR`.
@@ -154,11 +136,10 @@ Registers middleware in strict order:
 ### 5.1 Routes (`src/routes/auditEvents.ts` & `health.ts`)
 | Method & Path | Middleware Chain | Handler |
 | :--- | :--- | :--- |
-| `GET /health/live` | — | `HealthController.live` |
-| `GET /health`, `GET /health/ready` | — | `HealthController.ready` (DB ping via `sequelize.authenticate()`) |
-| `POST /api/v1/audit-trail-events` | `requireApiKey` → `requireScope('write')` → `perKeyRateLimit` → `validateRequest(auditEventSchema, 'body')` | `recordSingle` |
-| `POST /api/v1/audit-trail-events/batch` | `requireApiKey` → `requireScope('write')` → `perKeyRateLimit` → `validateRequest(batchAuditEventsSchema, 'body')` | `recordBatch` |
-| `GET /api/v1/audit-trail-events` | `requireApiKey` → `requireScope('read')` → `perKeyRateLimit` → `validateRequest(queryAuditTrailSchema, 'query')` | `query` |
+| `GET /health` | — | Returns `200 { status: 'ok' }` from the route |
+| `POST /api/v1/audit-trail-events` | `authenticateRequest` → `applyRateLimit` → `validateRequest(auditEventSchema, 'body')` | `recordSingle` |
+| `POST /api/v1/audit-trail-events/batch` | `authenticateRequest` → `applyRateLimit` → `validateRequest(batchAuditEventsSchema, 'body')` | `recordBatch` |
+| `GET /api/v1/audit-trail-events` | `authenticateRequest` → `applyRateLimit` → `validateRequest(queryAuditTrailSchema, 'query')` | `query` |
 
 ### 5.2 Validation Schema (`src/schemas/auditEvent.ts`)
 - `eventUuid`: valid UUID.
@@ -170,9 +151,9 @@ Registers middleware in strict order:
 - `pageNumber` defaults to `1`; `itemsPerPage` defaults to `20` (capped `1–100`).
 
 ### 5.3 Controller (`src/controllers/auditEvent.controller.ts`)
-- **`recordSingle`**: calls `assertKeyCanAccess(...)` → `service.recordSingle(event)`. Returns **`201`** if newly inserted, **`200`** if `duplicate: true`.
-- **`recordBatch`**: loops through **every** event to run `assertKeyCanAccess(...)` **before** calling the service (all-or-nothing authorization) → returns **`201`** with `{ acceptedCount, duplicateCount }`.
-- **`query`**: checks `assertKeyCanAccess(...)` against `query.tenantId` and optional `query.serviceName` → returns **`200`**.
+- **`recordSingle`**: `service.recordSingle(event)`. Returns **`201`** if newly inserted, **`200`** if `duplicate: true`.
+- **`recordBatch`**: `service.recordBatch(events)` → returns **`201`** with `{ acceptedCount, duplicateCount }`.
+- **`query`**: `service.query(query)` → returns **`200`**.
 
 ### 5.4 Service (`src/services/auditEvent.service.ts`) & Sanitization (`src/utils/sanitize.ts`)
 - `toInsertRow(event)` maps input and passes **`oldValue`, `newValue`, AND `metadata`** through `redactSensitiveFields(...)`.
@@ -189,23 +170,13 @@ Uses parameterized SQL (`$1, $2, ...` with `bind`) — intentionally chosen to s
 
 ## 6. Database Schema, Migrations & Least-Privilege Role
 
-### 6.1 Migrations (`migrations/` + `src/migrations/`)
+### 6.1 Migrations (`src/migrations/`)
 Managed by **Umzug** under a PostgreSQL advisory lock (`MIGRATION_ADVISORY_LOCK_ID = 98234101` in [migrator.ts](file:///d:/OFFICE%20WORK/SKJ/audit%20trail%20mvp/audit-trail-service/src/database/migrator.ts)) so concurrent deploys never race:
-1. **`001_init_audit_trail.sql`**:
+1. **`001_init_audit_trail.ts`**:
    - Creates `audit_trail` partitioned by `RANGE (occurred_at)` with `PRIMARY KEY (id, occurred_at)` and `UNIQUE (event_uuid, occurred_at)`.
    - Creates 3 indexes: `(tenant_id, resource_type, resource_id, occurred_at DESC)`, `(tenant_id, actor_id, occurred_at DESC)`, and partial index on `correlation_id WHERE correlation_id IS NOT NULL`.
    - Creates monthly partitions (`2026_12`–`2027_06`) + `audit_trail_default` safety partition.
    - Creates least-privilege role **`audit_service_role`** with **`INSERT, SELECT`** only (`UPDATE, DELETE, TRUNCATE` revoked).
-2. **`002_create_audit_api_keys.sql`**:
-   - Creates `audit_api_keys` (`id`, `name`, `key_hash` UNIQUE, `is_active`, `rate_limit_per_min`, `created_at`, `revoked_at`) + partial index on active hashes.
-   - Grants `SELECT` only to `audit_service_role`.
-   - Dev keys are **not** seeded in this migration (moved to `seedDevKeys.ts`).
-3. **`003_add_api_key_scopes.sql`**:
-   - Adds `scopes text[] NOT NULL DEFAULT ARRAY['write']`, `allowed_service_names text[] NULL`, and `allowed_tenant_ids bigint[] NULL`.
-
-### 6.2 Dev Key Seeder (`src/database/seedDevKeys.ts`)
-- Refuses to run when `NODE_ENV=production`.
-- Idempotently seeds `core-api-dev` (`['write']`), `admin-ui-dev` (`['read']`), and `diy-gap-backend` (`['write']`).
 
 ---
 
@@ -239,7 +210,6 @@ cd "d:\OFFICE WORK\SKJ\audit trail mvp\audit-trail-service"
 npm install                # Links local @aw-utils/logger
 npm run build              # Compiles TypeScript -> dist/
 npm run migrate            # Runs Umzug migrations under advisory lock
-npm run seed:dev-keys      # Seeds dev API keys (non-production only)
 npm run partitions:ensure  # Ensures upcoming monthly partitions exist
 npm run archive:run        # Runs retention archival (dry-run by default)
 npm test                   # Runs Jest unit & integration tests

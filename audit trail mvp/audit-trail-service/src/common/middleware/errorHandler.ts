@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { DomainError } from '../errors/domainError';
+import { ApiError } from '../errors/apiError';
 import { createLogger } from '../logger';
 
 const logger = createLogger(__filename);
@@ -10,7 +10,7 @@ export function globalErrorHandler(
   res: Response,
   _next: NextFunction
 ): void {
-  if (err instanceof DomainError) {
+  if (err instanceof ApiError) {
     res.status(err.statusCode).json({
       errorCode: err.errorCode,
       message: err.message,

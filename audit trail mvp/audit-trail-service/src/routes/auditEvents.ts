@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { AuditEventController } from '../controllers/auditEvent.controller';
-import { requireApiKey, requireScope } from '../common/middleware/auth';
-import { perKeyRateLimit } from '../common/middleware/rateLimit';
+import { authenticateRequest } from '../common/middleware/auth';
+import { setLogContext } from '../common/middleware/logContext';
+import { applyRateLimit } from '../common/middleware/rateLimiter';
 import { validateRequest } from '../common/middleware/validate';
 import {
   auditEventSchema,
@@ -16,27 +17,26 @@ export function createAuditEventsRouter(
 
   router.post(
     '/',
-    requireApiKey,
-    requireScope('write'),
-    perKeyRateLimit,
+    authenticateRequest,
+    applyRateLimit,
+    setLogContext,
     validateRequest(auditEventSchema, 'body'),
     controller.recordSingle
   );
 
   router.post(
     '/batch',
-    requireApiKey,
-    requireScope('write'),
-    perKeyRateLimit,
+    authenticateRequest,
+    applyRateLimit,
+    setLogContext,
     validateRequest(batchAuditEventsSchema, 'body'),
     controller.recordBatch
   );
 
   router.get(
     '/',
-    requireApiKey,
-    requireScope('read'),
-    perKeyRateLimit,
+    authenticateRequest,
+    applyRateLimit,
     validateRequest(queryAuditTrailSchema, 'query'),
     controller.query
   );

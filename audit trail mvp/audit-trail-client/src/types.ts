@@ -11,6 +11,8 @@ export interface AuditTrailClientConfig {
   serviceName: string;
   timeoutMs?: number;
   getCorrelationId?: () => string | undefined;
+  /** Logger context of the current request, sent to the service as `context` */
+  getLogContext?: () => Record<string, unknown> | undefined;
 }
 
 export interface AuditTrailEventInput {

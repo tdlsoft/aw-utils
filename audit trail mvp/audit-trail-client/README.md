@@ -28,8 +28,8 @@ import { createAuditTrailClient } from '@aw-utils/audit-trail-client';
 
 export const auditTrailClient = createAuditTrailClient({
   baseUrl: process.env.AUDIT_SERVICE_URL!, // e.g. http://localhost:4010
-  apiKey: process.env.AUDIT_API_KEY!,      // Scoped WRITE or READ key
-  serviceName: 'core-api',                 // Must match allowedServices on the key
+  apiKey: process.env.AUDIT_API_KEY!,      // Same key as the service
+  serviceName: 'core-api',                 // Your application's name
   timeoutMs: 3000,                         // Optional (default: 3000 ms)
   // Optional: log failures through @aw-utils/logger
   // logger: createLogger(__filename),
@@ -76,7 +76,6 @@ const batchResult = await auditTrailClient.saveAuditTrailBatch([
 ```
 
 ### 4. Query Audit History (`queryAuditTrail`)
-Requires a **READ**-scoped API key.
 ```ts
 const history = await auditTrailClient.queryAuditTrail({
   tenantId: 1,
@@ -93,12 +92,7 @@ const history = await auditTrailClient.queryAuditTrail({
 
 ## Integrating into Another Project (Step-by-Step)
 
-1. **Generate a Scoped Key in `audit-trail-service`:**
-   ```powershell
-   cd "E:\appwizer\audit trail mvp\audit-trail-service"
-   npm run keygen aw_write_<project_name>_01
-   ```
-   Add the generated SHA-256 hash to `AUDIT_API_KEYS_JSON` in `audit-trail-service/.env` (`scope: "WRITE"`, `allowedServices: ["<project_name>"]`, `allowedTenantIds: [1]`) and restart `audit-trail-service`.
+1. **Get the API Key:** use the `AUDIT_API_KEY` value from `audit-trail-service/.env`. All projects share this one key.
 
 2. **Install the Client in the Target Project:**
    ```powershell
@@ -108,7 +102,7 @@ const history = await auditTrailClient.queryAuditTrail({
 3. **Add Environment Variables to the Target Project (`.env`):**
    ```env
    AUDIT_SERVICE_URL=http://localhost:4010
-   AUDIT_API_KEY=aw_write_<project_name>_01
+   AUDIT_API_KEY=<same value as the service>
    ```
 
 4. **Initialize Once & Call on Business Mutations:**
@@ -164,6 +158,14 @@ const history = await auditTrailClient.queryAuditTrail({
 
 ## Correlation ID
 The client sends `event.correlationId`, or else the value returned by `getCorrelationId`. It does not read it from `@aw-utils/logger`, which has no way to read its context, so keep the request ID where your application can read it (for example your own `AsyncLocalStorage`).
+
+---
+
+## Logger Context
+To have the service tag its log lines with your request's context, pass `getLogContext`. The client calls it for each save and sends the result as `context` in the request body. It is used for logging only and is not stored. Queries (`GET`) do not send it.
+```ts
+getLogContext: () => ({ correlationId: requestStore.getStore()?.requestId, userId: requestStore.getStore()?.userId }),
+```
 
 ---
 

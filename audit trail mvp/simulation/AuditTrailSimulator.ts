@@ -6,8 +6,7 @@ import {
 
 export interface SimulatorConfig {
   baseUrl: string;
-  writeKey: string;
-  readKey: string;
+  apiKey: string;
   serviceName: string;
   tenantId: number;
 }
@@ -17,21 +16,13 @@ export interface SimulatorConfig {
  * Exercises @aw-utils/audit-trail-client against a running audit-trail-service.
  */
 export class AuditTrailSimulator {
-  private readonly writeClient: AuditTrailClient;
-  private readonly readClient: AuditTrailClient;
+  private readonly client: AuditTrailClient;
 
   constructor(private readonly config: SimulatorConfig) {
-    this.writeClient = createAuditTrailClient({
+    this.client = createAuditTrailClient({
       baseUrl: config.baseUrl,
-      apiKey: config.writeKey,
+      apiKey: config.apiKey,
       serviceName: config.serviceName,
-      timeoutMs: 3000,
-    });
-
-    this.readClient = createAuditTrailClient({
-      baseUrl: config.baseUrl,
-      apiKey: config.readKey,
-      serviceName: 'admin-ui',
       timeoutMs: 3000,
     });
   }
@@ -42,15 +33,15 @@ export class AuditTrailSimulator {
   }
 
   async checkHealth(): Promise<void> {
-    const res = await fetch(`${this.config.baseUrl}/health/ready`);
+    const res = await fetch(`${this.config.baseUrl}/health`);
     const body = await res.json();
-    this.logStep('1/8', 'Service Health Check (GET /health/ready)', {
+    this.logStep('1/8', 'Service Health Check (GET /health)', {
       status: res.status,
       body,
     });
     if (!res.ok) {
       throw new Error(
-        `audit-trail-service is not ready at ${this.config.baseUrl}. Start Docker Postgres and 'npm run dev' first.`
+        `audit-trail-service is not running at ${this.config.baseUrl}. Start it with 'npm run dev' first.`
       );
     }
   }
@@ -82,10 +73,10 @@ export class AuditTrailSimulator {
       metadata: { source: 'AuditTrailSimulator' },
     };
 
-    const first = await this.writeClient.saveAuditTrail(payload);
+    const first = await this.client.saveAuditTrail(payload);
     this.logStep('2/8', 'Single Event Save (saveAuditTrail)', first);
 
-    const duplicate = await this.writeClient.saveAuditTrail(payload);
+    const duplicate = await this.client.saveAuditTrail(payload);
     this.logStep(
       '3/8',
       'Idempotency / Retry Check (Same eventUuid -> duplicate: true)',
@@ -96,7 +87,7 @@ export class AuditTrailSimulator {
   }
 
   async simulateBatchUpload(): Promise<void> {
-    const batchResult = await this.writeClient.saveAuditTrailBatch([
+    const batchResult = await this.client.saveAuditTrailBatch([
       {
         tenantId: this.config.tenantId,
         sourceType: 'CONNECTOR',
@@ -123,7 +114,7 @@ export class AuditTrailSimulator {
   }
 
   async simulateQueryAndRedaction(resourceId: string): Promise<void> {
-    const history = await this.readClient.queryAuditTrail({
+    const history = await this.client.queryAuditTrail({
       tenantId: this.config.tenantId,
       resourceType: 'TICKET',
       resourceId,
@@ -160,10 +151,9 @@ export class AuditTrailSimulator {
   async simulateUnreachableFallback(): Promise<void> {
     const downClient = createAuditTrailClient({
       baseUrl: 'http://127.0.0.1:59999',
-      apiKey: this.config.writeKey,
+      apiKey: this.config.apiKey,
       serviceName: this.config.serviceName,
       timeoutMs: 500,
-      logger: { error: () => {} },
     });
 
     const fallback = await downClient.saveAuditTrail({

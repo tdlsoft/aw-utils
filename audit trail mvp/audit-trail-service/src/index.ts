@@ -9,7 +9,6 @@ const server = app.listen(env.port, () => {
   logger.info('audit-trail-service started', {
     port: env.port,
     nodeEnv: env.nodeEnv,
-    loadedApiKeys: env.apiKeys.length,
   });
 });
 

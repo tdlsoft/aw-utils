@@ -69,7 +69,7 @@ export function createAuditTrailClient(
       try {
         const res = await requestWithTimeout('/api/v1/audit-trail-events', {
           method: 'POST',
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ ...payload, context: config.getLogContext?.() }),
         }, {
           tenantId: payload.tenantId,
           eventUuid: payload.eventUuid,
@@ -129,7 +129,10 @@ export function createAuditTrailClient(
           '/api/v1/audit-trail-events/batch',
           {
             method: 'POST',
-            body: JSON.stringify({ events: enriched }),
+            body: JSON.stringify({
+              events: enriched,
+              context: config.getLogContext?.(),
+            }),
           },
           {
             batchSize: enriched.length,

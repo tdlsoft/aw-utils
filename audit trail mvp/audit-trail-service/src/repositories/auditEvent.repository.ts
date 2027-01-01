@@ -94,10 +94,6 @@ function toParams(row: AuditTrailInsertRow): unknown[] {
 export class AuditEventRepository {
   constructor(private readonly db: Sequelize = defaultSequelize) {}
 
-  async ping(): Promise<void> {
-    await this.db.authenticate();
-  }
-
   private async insertRow(
     row: AuditTrailInsertRow,
     transaction?: Transaction

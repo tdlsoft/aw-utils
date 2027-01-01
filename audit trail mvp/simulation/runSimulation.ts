@@ -1,10 +1,16 @@
 import { AuditTrailSimulator } from './AuditTrailSimulator';
 
-// Change these values anytime to test different services, tenants, or keys
+// Reads AUDIT_API_KEY from the .env of the folder the command runs in
+try {
+  process.loadEnvFile();
+} catch {
+  // No .env file: use the environment as it is
+}
+
+// Change these values anytime to test different services or tenants
 const simulator = new AuditTrailSimulator({
   baseUrl: process.env.AUDIT_SERVICE_URL || 'http://localhost:4010',
-  writeKey: process.env.AUDIT_WRITE_KEY || 'aw_write_dev_core_api_key',
-  readKey: process.env.AUDIT_READ_KEY || 'aw_read_dev_admin_key',
+  apiKey: process.env.AUDIT_API_KEY || '',
   serviceName: process.env.AUDIT_SERVICE_NAME || 'core-api',
   tenantId: Number(process.env.AUDIT_TENANT_ID || 1),
 });

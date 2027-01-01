@@ -7,11 +7,10 @@ Standalone, domain-agnostic REST API service for the Appwizer **Audit Trail Syst
 ## Architecture & Standards
 - **4-Layer Unidirectional Flow:** `Routes → Controller → Service → Repository → PostgreSQL`
 - **Strict TypeScript + Zod:** Fail-fast startup validation for environment variables and strict request DTO validation.
-- **Observability:** `x-correlation-id` propagation, logging via `@aw-utils/logger` (`LOG_FORMAT=json` for JSON), and `/health/live` + `/health/ready` probes.
+- **Observability:** `x-correlation-id` propagation, logging via `@aw-utils/logger` (`LOG_FORMAT=json` for JSON), and a `/health` probe.
 - **Security Controls:**
-  - SHA-256 `x-api-key` authentication with `WRITE` / `READ` / `ADMIN` scopes.
-  - Per-key `allowedServices` and `allowedTenantIds` enforcement.
-  - Per-key sliding-window rate limiting (`429 RATE_LIMIT_EXCEEDED`).
+  - `x-api-key` authentication with the single `AUDIT_API_KEY` from `.env`.
+  - Rate limit shared by all callers (`429 RATE_LIMIT_EXCEEDED`).
   - `1 MB` request body limit (`413 PAYLOAD_TOO_LARGE`).
   - Automatic `[REDACTED]` masking for sensitive keys (`password`, `token`, `jwt`, `apiKey`, `secret`, etc.) in `oldValue`/`newValue`.
 - **Graceful Shutdown:** Handles `SIGTERM` / `SIGINT`, drains active HTTP requests, and closes the PostgreSQL pool cleanly.
@@ -21,7 +20,7 @@ Standalone, domain-agnostic REST API service for the Appwizer **Audit Trail Syst
 ## Setup & Running Locally
 
 ### 1. Database Setup
-- **Local PostgreSQL (`5432` — default):** Ensure `audit_trail_db` exists and `../migrations/001_init_audit_trail.sql` has been applied.
+- **Local PostgreSQL (`5432` — default):** Ensure `audit_trail_db` exists, then apply the schema with `npm run migrate` from `audit-trail-service/`, with `DATABASE_URL` set to an admin user (`audit_service_role` cannot create tables).
 - **Optional Docker PostgreSQL (`5433`):** Run `docker compose up -d` from the parent folder and set port `5433` in `.env`.
 
 ### 2. Configure Environment
@@ -31,22 +30,15 @@ copy .env.example .env
 npm install
 ```
 
-### 3. Generate Scoped API Keys
+### 3. Set the API Key
+Generate a key and put it in `.env`:
 ```powershell
-npm run keygen aw_write_my_service_01
+npm run keygen
 ```
-Add the printed SHA-256 hash to `AUDIT_API_KEYS_JSON` in `.env`:
-```json
-[
-  {
-    "name": "my-service",
-    "keyHash": "<sha256-hex>",
-    "scope": "WRITE",
-    "allowedServices": ["my-service"],
-    "allowedTenantIds": [1]
-  }
-]
+```env
+AUDIT_API_KEY=<generated key>
 ```
+Every caller sends this same value as `x-api-key`.
 
 ### 4. Run & Build
 ```powershell
@@ -59,14 +51,12 @@ npm start        # Run compiled production build
 
 ## REST API Endpoints
 
-| Method | Path | Scope | Description |
+| Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Public | DB connectivity check (`200 OK` / `503 Service Unavailable`) |
-| `GET` | `/health/live` | Public | Process liveness probe (`200 OK`) |
-| `GET` | `/health/ready` | Public | Database readiness probe (`200 OK` / `503 Service Unavailable`) |
-| `POST` | `/api/v1/audit-trail-events` | `WRITE` | Record single event (`201 Created`, or `200 OK` if duplicate `eventUuid`) |
-| `POST` | `/api/v1/audit-trail-events/batch` | `WRITE` | Atomic bulk insert (max **500** events, `201 Created`) |
-| `GET` | `/api/v1/audit-trail-events` | `READ` | Paginated search (`tenantId` required, `itemsPerPage` 1–100, `ORDER BY occurred_at DESC, id DESC`) |
+| `GET` | `/health` | Public | Service is running (`200 OK`) |
+| `POST` | `/api/v1/audit-trail-events` | `x-api-key` | Record single event (`201 Created`, or `200 OK` if duplicate `eventUuid`) |
+| `POST` | `/api/v1/audit-trail-events/batch` | `x-api-key` | Atomic bulk insert (max **500** events, `201 Created`) |
+| `GET` | `/api/v1/audit-trail-events` | `x-api-key` | Paginated search (`tenantId` required, `itemsPerPage` 1–100, `ORDER BY occurred_at DESC, id DESC`) |
 
 ### Standard Error Envelope
 ```json

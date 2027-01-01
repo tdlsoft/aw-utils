@@ -1,16 +1,7 @@
 import { Router } from 'express';
-import { HealthController } from '../controllers/health.controller';
 
-export function createHealthRouter(
-  controller: HealthController = new HealthController()
-): Router {
-  const router = Router();
+export const healthRouter = Router();
 
-  router.get('/health', controller.ready);
-  router.get('/health/live', controller.live);
-  router.get('/health/ready', controller.ready);
-
-  return router;
-}
-
-export const healthRouter = createHealthRouter();
+healthRouter.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok' });
+});

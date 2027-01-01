@@ -2,6 +2,9 @@ import { z } from 'zod';
 
 const upperSnakeCaseRegex = /^[A-Z][A-Z0-9_]*$/;
 
+// Caller's logger context: used for logging only, never stored
+const logContextSchema = z.record(z.unknown()).optional();
+
 export const auditEventSchema = z.object({
   eventUuid: z.string().uuid('eventUuid must be a valid UUID'),
   tenantId: z.coerce.number().int().positive('tenantId must be a positive integer'),
@@ -27,12 +30,14 @@ export const auditEventSchema = z.object({
   occurredAt: z
     .string()
     .datetime({ offset: true, message: 'occurredAt must be an ISO-8601 UTC timestamp' }),
+  context: logContextSchema,
 });
 
 export type AuditEventInput = z.infer<typeof auditEventSchema>;
 
 export const batchAuditEventsSchema = z.object({
   events: z.array(auditEventSchema),
+  context: logContextSchema,
 });
 
 export const queryAuditTrailSchema = z.object({

@@ -1,5 +1,5 @@
 import { env } from '../config/env';
-import { DomainError } from '../common/errors/domainError';
+import { ApiError } from '../common/errors/apiError';
 import {
   AuditEventRepository,
   AuditTrailInsertRow,
@@ -44,13 +44,13 @@ export class AuditEventService {
 
   async recordBatch(events: AuditEventInput[]) {
     if (events.length === 0) {
-      throw new DomainError(400, 'VALIDATION_ERROR', 'events batch cannot be empty', [
+      throw new ApiError(400, 'VALIDATION_ERROR', 'events batch cannot be empty', [
         { field: 'events', issue: 'Array length must be at least 1' },
       ]);
     }
 
     if (events.length > this.maxBatchSize) {
-      throw new DomainError(
+      throw new ApiError(
         400,
         'VALIDATION_ERROR',
         `events batch cannot exceed ${this.maxBatchSize} items`,
@@ -75,14 +75,5 @@ export class AuditEventService {
       pageNumber: criteria.pageNumber,
       itemsPerPage: criteria.itemsPerPage,
     };
-  }
-
-  async checkHealth(): Promise<boolean> {
-    try {
-      await this.repo.ping();
-      return true;
-    } catch {
-      return false;
-    }
   }
 }

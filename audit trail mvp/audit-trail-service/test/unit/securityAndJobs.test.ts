@@ -1,64 +1,7 @@
-import { Response } from 'express';
-import { AuthenticatedRequest, assertKeyCanAccess, requireScope } from '../../src/common/middleware/auth';
-import { DomainError } from '../../src/common/errors/domainError';
 import { auditEventSchema } from '../../src/schemas/auditEvent';
 import { redactSensitiveFields } from '../../src/utils/sanitize';
 import { buildMonthlyPartitionSpec } from '../../src/jobs/partitionManager';
 import { findExpiredPartitionNames } from '../../src/jobs/archiveAuditTrail';
-
-describe('API key scoping & tenant/service isolation', () => {
-  const makeRes = () => {
-    const res = {
-      statusCode: 0,
-      body: undefined as unknown,
-      status(code: number) {
-        this.statusCode = code;
-        return this;
-      },
-      json(payload: unknown) {
-        this.body = payload;
-        return this;
-      },
-    };
-    return res as unknown as Response & { statusCode: number; body: Record<string, unknown> };
-  };
-
-  it('rejects write-only key on read routes with 403', () => {
-    const req = { apiContext: { name: 'writer', keyHash: 'a'.repeat(64), scopes: ['write'] } } as unknown as AuthenticatedRequest;
-    const res = makeRes();
-    const next = jest.fn();
-
-    requireScope('read')(req, res, next);
-    expect(next).not.toHaveBeenCalled();
-    expect(res.statusCode).toBe(403);
-    expect(res.body.errorCode).toBe('FORBIDDEN');
-  });
-
-  it('rejects read-only key on write routes with 403', () => {
-    const req = { apiContext: { name: 'reader', keyHash: 'b'.repeat(64), scopes: ['read'] } } as unknown as AuthenticatedRequest;
-    const res = makeRes();
-    const next = jest.fn();
-
-    requireScope('write')(req, res, next);
-    expect(next).not.toHaveBeenCalled();
-    expect(res.statusCode).toBe(403);
-    expect(res.body.errorCode).toBe('FORBIDDEN');
-  });
-
-  it('enforces allowedTenantIds and allowedServiceNames', () => {
-    const ctx = {
-      name: 'nas-key',
-      keyHash: 'c'.repeat(64),
-      scopes: ['write' as const],
-      allowedTenantIds: [1],
-      allowedServiceNames: ['nas-scanner'],
-    };
-
-    expect(() => assertKeyCanAccess(ctx, { tenantId: 1, serviceName: 'nas-scanner' })).not.toThrow();
-    expect(() => assertKeyCanAccess(ctx, { tenantId: 2, serviceName: 'nas-scanner' })).toThrow(DomainError);
-    expect(() => assertKeyCanAccess(ctx, { tenantId: 1, serviceName: 'core-api' })).toThrow(DomainError);
-  });
-});
 
 describe('PII & secret masking', () => {
   it('masks panNumber, aadhaar, gstin, authorization, and raw JWT/Bearer values', () => {

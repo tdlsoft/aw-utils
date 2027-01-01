@@ -12,7 +12,7 @@ export type AuditErrorCode =
   | 'PAYLOAD_TOO_LARGE'
   | 'INTERNAL_ERROR';
 
-export class DomainError extends Error {
+export class ApiError extends Error {
   public readonly statusCode: number;
   public readonly errorCode: AuditErrorCode;
   public readonly details?: ErrorDetail[];
@@ -24,7 +24,7 @@ export class DomainError extends Error {
     details?: ErrorDetail[]
   ) {
     super(message);
-    this.name = 'DomainError';
+    this.name = 'ApiError';
     this.statusCode = statusCode;
     this.errorCode = errorCode;
     this.details = details;
