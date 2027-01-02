@@ -23,14 +23,33 @@ Standalone, domain-agnostic REST API service for the Appwizer **Audit Trail Syst
 - **Local PostgreSQL (`5432` — default):** Ensure `audit_trail_db` exists, then apply the schema with `npm run migrate` from `audit-trail-service/`, with `DATABASE_URL` set to an admin user (`audit_service_role` cannot create tables).
 - **Optional Docker PostgreSQL (`5433`):** Run `docker compose up -d` from the parent folder and set port `5433` in `.env`.
 
-### 2. Configure Environment
+### 2. Install Dependencies (including the Logger)
+The service uses `@aw-utils/logger`, which is published to GitHub Packages as `@tdlsoft/logger`.
+
+**a. Log in to GitHub Packages (once per machine).** Enter your GitHub username, and a GitHub token with `read:packages` as the password:
+```powershell
+npm login --scope=@tdlsoft --registry=https://npm.pkg.github.com --auth-type=legacy
+```
+
+**b. Check the `.npmrc` file.** It is already in this folder and contains:
+```ini
+@tdlsoft:registry=https://npm.pkg.github.com
+```
+
+**c. Install.** `package.json` already lists the logger, so no separate install command is needed:
 ```powershell
 cd "E:\appwizer\audit trail mvp\audit-trail-service"
-copy .env.example .env
 npm install
 ```
 
-### 3. Set the API Key
+In CI there is no saved login. With GitHub Actions, set `registry-url: 'https://npm.pkg.github.com'` on `actions/setup-node`, and pass `NODE_AUTH_TOKEN` to the install step. The token needs access to the package.
+
+### 3. Configure Environment
+```powershell
+copy .env.example .env
+```
+
+### 4. Set the API Key
 Generate a key and put it in `.env`:
 ```powershell
 npm run keygen
@@ -40,7 +59,7 @@ AUDIT_API_KEY=<generated key>
 ```
 Every caller sends this same value as `x-api-key`.
 
-### 4. Run & Build
+### 5. Run & Build
 ```powershell
 npm run dev      # Watch mode (tsx) on PORT (default 4010)
 npm run build    # Compile TypeScript to dist/

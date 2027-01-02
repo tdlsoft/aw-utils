@@ -207,7 +207,7 @@ Managed by **Umzug** under a PostgreSQL advisory lock (`MIGRATION_ADVISORY_LOCK_
 ```powershell
 cd "d:\OFFICE WORK\SKJ\audit trail mvp\audit-trail-service"
 
-npm install                # Links local @aw-utils/logger
+npm install                # Needs a one-time npm login to GitHub Packages (see README.md)
 npm run build              # Compiles TypeScript -> dist/
 npm run migrate            # Runs Umzug migrations under advisory lock
 npm run partitions:ensure  # Ensures upcoming monthly partitions exist

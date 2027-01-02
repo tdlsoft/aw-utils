@@ -7,20 +7,9 @@ Lightweight, zero-dependency TypeScript/Node.js client package for publishing an
 
 ---
 
-## Installation
-```bash
-npm install @aw-utils/audit-trail-client
-```
-
-**Build from Source:**
-```powershell
-npm install
-npm run build
-```
-
----
-
 ## Quick Start
+
+To add the client to your project first, see [Integrating into Another Project](#integrating-into-another-project-step-by-step).
 
 ### 1. Initialize the Client (Once at Startup)
 ```ts
@@ -95,9 +84,28 @@ const history = await auditTrailClient.queryAuditTrail({
 1. **Get the API Key:** use the `AUDIT_API_KEY` value from `audit-trail-service/.env`. All projects share this one key.
 
 2. **Install the Client in the Target Project:**
-   ```powershell
-   npm install "E:\appwizer\audit trail mvp\audit-trail-client"
+
+   The package is published to GitHub Packages as `@tdlsoft/audit-trail-client`.
+
+   **a. Log in to GitHub Packages (once per machine).** Enter your GitHub username, and a GitHub token with `read:packages` as the password:
+
+   ```bash
+   npm login --scope=@tdlsoft --registry=https://npm.pkg.github.com --auth-type=legacy
    ```
+
+   **b. Add an `.npmrc` file** next to your project's `package.json`, and commit it:
+
+   ```ini
+   @tdlsoft:registry=https://npm.pkg.github.com
+   ```
+
+   **c. Install.** If your `package.json` already lists `@aw-utils/audit-trail-client`, run `npm install`. To add the client to a project for the first time, run this once:
+
+   ```bash
+   npm install @aw-utils/audit-trail-client@npm:@tdlsoft/audit-trail-client
+   ```
+
+   In CI there is no saved login. With GitHub Actions, set `registry-url: 'https://npm.pkg.github.com'` on `actions/setup-node`, and pass `NODE_AUTH_TOKEN` to the install step. The token needs access to the package.
 
 3. **Add Environment Variables to the Target Project (`.env`):**
    ```env
@@ -153,6 +161,15 @@ const history = await auditTrailClient.queryAuditTrail({
      export class AuditModule {}
      ```
      Import `AuditModule` in `app.module.ts`, then inject `@Inject(AUDIT_TRAIL_CLIENT)` in your services and call `await this.auditClient.saveAuditTrail(...)` (or `saveAuditTrailBatch(...)` for bulk operations).
+
+---
+
+## Build from Source
+To work on the client itself, log in as in step 2a above, then run in this folder:
+```powershell
+npm install
+npm run build
+```
 
 ---
 

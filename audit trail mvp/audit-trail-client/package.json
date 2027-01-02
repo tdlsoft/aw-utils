@@ -22,7 +22,7 @@
     "test": "npm run build && node --test"
   },
   "dependencies": {
-    "@aw-utils/logger": "file:../../logger"
+    "@aw-utils/logger": "npm:@tdlsoft/logger@^1.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",

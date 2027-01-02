@@ -13,10 +13,38 @@ Requires Node.js 18 or later. It depends on `winston` and `winston-daily-rotate-
 
 ## Quick start
 
+### Installation
+
+The package is published to GitHub Packages as `@tdlsoft/logger`.
+
+**1. Log in to GitHub Packages (once per machine).** Enter your GitHub username, and a GitHub token with `read:packages` as the password:
+
+```bash
+npm login --scope=@tdlsoft --registry=https://npm.pkg.github.com --auth-type=legacy
+```
+
+npm saves the token in your user `.npmrc`. Log in again when the token expires. Never commit a token.
+
+**2. Add an `.npmrc` file** next to your project's `package.json`, and commit it:
+
+```ini
+@tdlsoft:registry=https://npm.pkg.github.com
+```
+
+**3. Install.** If your `package.json` already lists `@aw-utils/logger`, run `npm install`. To add the logger to a project for the first time, run this once:
+
+```bash
+npm install @aw-utils/logger@npm:@tdlsoft/logger
+```
+
+In CI there is no saved login. With GitHub Actions, set `registry-url: 'https://npm.pkg.github.com'` on `actions/setup-node`, and pass `NODE_AUTH_TOKEN` to the install step. The token needs access to the package.
+
+### Set up the logger
+
 Create the logger **once** in your application, for example in `utils/logger.js`:
 
 ```js
-const { createLoggerFactory, runWithContext, setContext } = require('../lib/logger');
+const { createLoggerFactory, runWithContext, setContext } = require('@aw-utils/logger');
 
 const createLogger = createLoggerFactory({
   level: process.env.LOG_LEVEL || undefined,

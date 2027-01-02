@@ -74,6 +74,8 @@ jobs:
           scope: '@tdlsoft'
 
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm run build
 
       - name: Set GitHub Packages scope (@tdlsoft/audit-trail-client)

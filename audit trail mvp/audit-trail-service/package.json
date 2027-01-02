@@ -18,7 +18,7 @@
     "keygen": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
   },
   "dependencies": {
-    "@aw-utils/logger": "file:../../logger",
+    "@aw-utils/logger": "npm:@tdlsoft/logger@^1.0.0",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "pg": "^8.13.3",
