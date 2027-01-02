@@ -1,24 +1,16 @@
-# `@aw-utils/ticketing` (`ticketing-engine`) — Function Reference & How Each Function Works
+# `@aw-utils/ticketing-engine` (`ticketing-engine`) — Function Reference & How Each Function Works
 
-**Package:** `@aw-utils/ticketing` (`ticketing-engine/src/index.ts`)  
+**Package:** `@aw-utils/ticketing-engine` (`ticketing-engine/src/index.ts`)  
 **Context (`ctx`):** Every domain function accepts `ctx: { tenantId: number, actor: { id: number, roles: string[] } }` as its first argument.  
-**Errors:** Business/validation failures throw `DomainError(code, message, details?)` with mapped HTTP status codes.
+**Errors:** Business/validation failures throw `AppError(code, message, details?)` with mapped HTTP status codes.
 
 ---
 
-## 1. Initialization, Migrations & Seeding
+## 1. Initialization & Migrations
 
-### `initTicketing({ sequelize, schema? })` *(src/init.ts)*
-- **Purpose:** Binds `@aw-utils/ticketing` to the host application's Sequelize connection pool.
-- **How It Works:** Stores `sequelize` and `schema` (default `'ticketing'`), then calls `registerModels(sequelize, schema)` (`addOptions(model.prototype, { schema })` + `sequelize.addModels(...)`) for all 11 models.
-
-### `runTicketingMigrations(sequelize, schema?)` *(src/migrations/migrator.ts)*
-- **Purpose:** Creates/updates the `ticketing` schema safely on boot or deployment.
-- **How It Works:** Acquires a PostgreSQL advisory lock (`pg_advisory_lock`), creates the schema if missing, runs forward-only Umzug SQL migrations (`001_initial_ticketing_schema`), and releases the lock.
-
-### `seedTemplateLibrary(actorId?)` *(src/seeds/template-library.seed.ts)*
-- **Purpose:** Idempotently seeds global master templates into `template_library*`.
-- **How It Works:** Checks if `customer_onboarding_DT_customer_ing` exists; if not, inserts the template, 3 items (`root`, `pan_verification`, `kyc_signoff`), and 1 dependency inside a transaction.
+### `initTicketing({ sequelize, schema?, runMigrations? })` *(src/init.ts)*
+- **Purpose:** Binds `@aw-utils/ticketing-engine` to the host application's Sequelize connection pool.
+- **How It Works:** Stores `sequelize` and `schema` (default `'ticketing'`), then calls `registerModels(sequelize, schema)` (`addOptions(model.prototype, { schema })` + `sequelize.addModels(...)`) for all 11 models. It is async: unless `runMigrations` is `false` (default `true`), it then creates the `ticketing` schema if missing and runs the forward-only Umzug migrations under a PostgreSQL advisory lock. This needs a database user that can create schemas and tables, and a connection pool of at least 2.
 
 ### `getTicketingSequelize()`, `getTicketingSchema()`, `withTaskLock(taskId, tenantId, fn)` *(src/init.ts)*
 - **Purpose:** Internal/host helpers to access the bound Sequelize instance, schema name, or execute a callback inside a transaction with a `LOCK.UPDATE` (`FOR UPDATE`) lock on `task`.
@@ -26,6 +18,14 @@
 ---
 
 ## 2. Global Template Library (`template-library.engine.ts`)
+
+### `createLibraryTemplate(input, actorId?)` *(src/modules/template-library/template-library.engine.ts)*
+- **Purpose:** Idempotently creates one global master template into `template_library*`.
+- **How It Works:** `input` is `{ code, name, isActive?, items, dependencies? }`. Each item is `{ key, title, parentKey?, sequence?, requiresApproval?, approverRole? }` and each dependency is `{ itemKey, dependsOnKey }`. Returns `true` if created, `false` if the `code` already exists (the existing template is not updated).
+
+### `createLibraryTemplates(inputs, actorId?)` *(src/modules/template-library/template-library.engine.ts)*
+- **Purpose:** Creates several templates in one transaction.
+- **How It Works:** Validates every input first (unique codes and item keys, exactly one root, known parents and dependency keys, no dependency cycle), then creates the ones whose `code` does not exist. Returns the created codes.
 
 ### `listLibraryTemplates(ctx)`
 - **How It Works:** Queries `TemplateLibrary.findAll({ where: { isActive: true } })` ordered by `id ASC`.

@@ -38,7 +38,7 @@ The **Ticketing Module Application** provides structured work management for mul
 ### 3.1 Global Master Template Tables
 
 1. **`template_library`** — Global seeded master templates shared across all tenants.
-   - `id` (`bigint`, PK, IDENTITY), `code` (`text`, NOT NULL UNIQUE, e.g., `customer_onboarding_DT_customer_ing`), `name` (`text`, NOT NULL), `is_active` (`boolean`, NOT NULL DEFAULT `true`), `created_by` (`bigint`, NOT NULL), `updated_by` (`bigint`, NULL), `created_at` (`timestamptz`), `updated_at` (`timestamptz`).
+   - `id` (`bigint`, PK, IDENTITY), `code` (`text`, NOT NULL UNIQUE, e.g., `ON-DT`), `name` (`text`, NOT NULL), `is_active` (`boolean`, NOT NULL DEFAULT `true`), `created_by` (`bigint`, NOT NULL), `updated_by` (`bigint`, NULL), `created_at` (`timestamptz`), `updated_at` (`timestamptz`).
 2. **`template_library_items`** — Nested checklist items under a global template.
    - `id` (`bigint`, PK, IDENTITY), `template_library_id` (`bigint`, NOT NULL FK → `template_library.id`), `parent_id` (`bigint`, NULL FK → `template_library_items.id`, `CHECK (parent_id IS NULL OR parent_id <> id)`), `key` (`text`, NOT NULL, `UNIQUE(template_library_id, key)`), `title` (`text`, NOT NULL), `sequence` (`integer`, NOT NULL DEFAULT `0`), `requires_approval` (`boolean`, NOT NULL DEFAULT `false`), `approver_role` (`text`, NULL), `created_by`, `updated_by`, `created_at`, `updated_at`.
 3. **`template_library_dependency`** — Global blocking prerequisites between `template_library_items`.
@@ -102,14 +102,14 @@ Valid statuses: `new`, `in_progress`, `pending_approval`, `on_hold`, `completed`
 
 ---
 
-## 5. Engine Functions (`@aw-utils/ticketing`) & REST API Contracts
+## 5. Engine Functions (`@aw-utils/ticketing-engine`) & REST API Contracts
 
-### 5.1 Exported Library Functions (`@aw-utils/ticketing`)
-The host backend (`ticketing-backend`) imports these functions from `@aw-utils/ticketing`. Every domain function takes `ctx: { tenantId, actor: { id, roles } }` as its first argument:
+### 5.1 Exported Library Functions (`@aw-utils/ticketing-engine`)
+The host backend (`ticketing-backend`) imports these functions from `@aw-utils/ticketing-engine`. Every domain function takes `ctx: { tenantId, actor: { id, roles } }` as its first argument:
 
 | Group | Exported Function | Purpose |
 | :--- | :--- | :--- |
-| **Init & Setup** | `initTicketing({ sequelize, schema })`, `runTicketingMigrations(sequelize, schema)`, `seedTemplateLibrary(actorId?)` | Binds the host Sequelize connection, runs Umzug migrations, and seeds global `template_library*` |
+| **Init & Setup** | `initTicketing({ sequelize, schema })`, `runTicketingMigrations(sequelize, schema)`, `createLibraryTemplate(input, actorId?)`, `createLibraryTemplates(inputs, actorId?)` | Binds the host Sequelize connection, runs Umzug migrations, and seeds global `template_library*` |
 | **Templates** | `listLibraryTemplates(ctx)`, `getLibraryTemplate(ctx, code)` | List or fetch active global master templates from `template_library` |
 | | `adoptTemplate(ctx, { libraryCode, customCode?, customName? })` | Copy a global template (+ items & dependencies) into `tenant_task_templates` |
 | | `createTemplate(ctx, input)` | Create a custom tenant template (`template_library_id = NULL`) with items & dependencies |

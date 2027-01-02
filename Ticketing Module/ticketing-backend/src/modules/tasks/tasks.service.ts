@@ -7,7 +7,7 @@ import {
   getTask,
   listTasks,
   TicketingContext
-} from '../../engine';
+} from '@aw-utils/ticketing-engine';
 
 @Injectable()
 export class TasksService {

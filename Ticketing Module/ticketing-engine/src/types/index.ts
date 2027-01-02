@@ -19,7 +19,7 @@ export type ActivityCause = 'direct' | 'cascade' | 'rollup';
 export type TransitionAction = 'start' | 'complete' | 'hold' | 'resume' | 'reopen';
 export type ApprovalDecision = 'approve' | 'reject';
 
-export type DomainErrorCode =
+export type AppErrorCode =
   | 'NOT_FOUND'
   | 'FORBIDDEN'
   | 'INVALID_INPUT'
@@ -51,6 +51,10 @@ export interface CreateTemplateInput {
   name: string;
   items: TemplateItemInput[];
   dependencies?: TemplateDependencyInput[];
+}
+
+export interface LibraryTemplateInput extends CreateTemplateInput {
+  isActive?: boolean;
 }
 
 export interface AdoptTemplateInput {

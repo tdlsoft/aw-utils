@@ -1,6 +1,7 @@
 import { Global, Module, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Sequelize } from 'sequelize-typescript';
-import { initTicketing, runTicketingMigrations, seedTemplateLibrary } from '../engine';
+import { initTicketing } from '@aw-utils/ticketing-engine';
+import { runSeedMigrations } from './seed-migrator';
 
 @Global()
 @Module({
@@ -25,14 +26,10 @@ export class DatabaseModule implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly sequelize: Sequelize) {}
 
   async onModuleInit(): Promise<void> {
-    // Pass the host Sequelize connection into @aw-utils/ticketing
-    initTicketing({ sequelize: this.sequelize, schema: 'ticketing' });
-    if (process.env.RUN_MIGRATIONS === 'true') {
-      await runTicketingMigrations(this.sequelize, 'ticketing');
-    }
-    if (process.env.RUN_SEED === 'true') {
-      await seedTemplateLibrary(1);
-    }
+    // Pass the host Sequelize connection into @aw-utils/ticketing-engine.
+    // The engine applies its schema migrations, then the seed migrations load the template library.
+    await initTicketing({ sequelize: this.sequelize, schema: 'ticketing' });
+    await runSeedMigrations(this.sequelize);
   }
 
   async onModuleDestroy(): Promise<void> {

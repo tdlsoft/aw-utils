@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { Transaction } from 'sequelize';
-import { DomainError } from '../../errors/domain-error';
+import { AppError } from '../../errors/app-error';
 import { getTicketingSequelize } from '../../init';
 import {
   Task,
@@ -25,7 +25,7 @@ export async function loadTaskTreeInTx(
 ): Promise<TaskTreeResult> {
   const task = await Task.findOne({ where: { id: taskId, tenantId }, transaction });
   if (!task) {
-    throw new DomainError('NOT_FOUND', `Task ${taskId} not found.`);
+    throw new AppError('NOT_FOUND', `Task ${taskId} not found.`);
   }
 
   const tickets = await Ticket.findAll({
@@ -113,10 +113,10 @@ export async function createTask(
   input: CreateTaskInput
 ): Promise<{ task: Task; tree: TaskTreeResult; duplicateWarning: boolean }> {
   if (!input.subjectType?.trim() || !input.subjectId?.trim()) {
-    throw new DomainError('INVALID_INPUT', 'subjectType and subjectId are required.');
+    throw new AppError('INVALID_INPUT', 'subjectType and subjectId are required.');
   }
   if (!input.templateCode && !input.title?.trim()) {
-    throw new DomainError('INVALID_INPUT', 'Either templateCode or title must be provided.');
+    throw new AppError('INVALID_INPUT', 'Either templateCode or title must be provided.');
   }
 
   const sequelize = getTicketingSequelize();
@@ -131,7 +131,7 @@ export async function createTask(
         transaction
       });
       if (!template) {
-        throw new DomainError('NOT_FOUND', `Tenant template '${input.templateCode}' not found.`);
+        throw new AppError('NOT_FOUND', `Tenant template '${input.templateCode}' not found.`);
       }
 
       const existingTasks = await Task.findAll({

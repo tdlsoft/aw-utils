@@ -12,7 +12,7 @@ import {
 } from 'class-validator';
 
 export class AdoptTemplateDto {
-  @ApiProperty({ example: 'customer_onboarding_DT_customer_ing' })
+  @ApiProperty({ example: 'ON-DT' })
   @IsString()
   @IsNotEmpty()
   libraryCode!: string;
@@ -73,7 +73,7 @@ export class TemplateDependencyDto {
 }
 
 export class CreateTemplateDto {
-  @ApiProperty({ example: 'customer_onboarding_DT_customer_ing' })
+  @ApiProperty({ example: 'ON-DT' })
   @IsString()
   @IsNotEmpty()
   code!: string;

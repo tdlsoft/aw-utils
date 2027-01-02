@@ -1,6 +1,6 @@
 import { Transaction } from 'sequelize';
 import { randomUUID } from 'crypto';
-import { DomainError } from '../../errors/domain-error';
+import { AppError } from '../../errors/app-error';
 import { Ticket, TicketActivity } from '../../models';
 import { ActivityCause, ActivityType, TicketingContext } from '../../types';
 
@@ -46,12 +46,12 @@ export async function addComment(
   input: { comment: string }
 ): Promise<TicketActivity> {
   if (!input?.comment?.trim()) {
-    throw new DomainError('INVALID_INPUT', 'Comment text is required.');
+    throw new AppError('INVALID_INPUT', 'Comment text is required.');
   }
 
   const ticket = await Ticket.findOne({ where: { id: ticketId, tenantId: ctx.tenantId } });
   if (!ticket) {
-    throw new DomainError('NOT_FOUND', `Ticket ${ticketId} not found.`);
+    throw new AppError('NOT_FOUND', `Ticket ${ticketId} not found.`);
   }
 
   return TicketActivity.create({
@@ -75,7 +75,7 @@ export async function getHistory(
   query: { taskId?: number; ticketId?: number; type?: ActivityType }
 ): Promise<TicketActivity[]> {
   if (!query.taskId && !query.ticketId) {
-    throw new DomainError('INVALID_INPUT', 'Either taskId or ticketId must be provided.');
+    throw new AppError('INVALID_INPUT', 'Either taskId or ticketId must be provided.');
   }
 
   const where: Record<string, unknown> = { tenantId: ctx.tenantId };

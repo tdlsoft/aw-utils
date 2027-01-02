@@ -1,6 +1,6 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { TicketingContext } from '../../engine';
+import { TicketingContext } from '@aw-utils/ticketing-engine';
 import { CurrentContext } from '../../common/decorators/current-context.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';

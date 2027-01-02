@@ -1,5 +1,5 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { TicketingContext } from '../../engine';
+import { TicketingContext } from '@aw-utils/ticketing-engine';
 
 export const CurrentContext = createParamDecorator(
   (_data: unknown, context: ExecutionContext): TicketingContext => {

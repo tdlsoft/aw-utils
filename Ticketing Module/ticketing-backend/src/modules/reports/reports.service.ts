@@ -5,7 +5,7 @@ import {
   overdue,
   taskSummary,
   TicketingContext
-} from '../../engine';
+} from '@aw-utils/ticketing-engine';
 
 @Injectable()
 export class ReportsService {

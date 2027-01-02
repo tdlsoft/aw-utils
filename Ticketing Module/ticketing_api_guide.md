@@ -36,7 +36,7 @@
 
 ### `POST /api/v1/templates/adopt`
 - **Permission:** `template.tenant.manage`
-- **Body:** `{ "libraryCode": "customer_onboarding_DT_customer_ing", "customCode?": "...", "customName?": "..." }`
+- **Body:** `{ "libraryCode": "ON-DT", "customCode?": "...", "customName?": "..." }`
 - **How It Works:** Calls `adoptTemplate(ctx, body)` in `tenant-templates.engine.ts` inside a transaction:
   1. Reads the global template from `template_library`.
   2. Checks `tenant_task_templates` for duplicate `(tenant_id, code)`.

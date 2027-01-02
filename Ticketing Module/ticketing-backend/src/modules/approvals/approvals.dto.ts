@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString } from 'class-validator';
-import { ApprovalDecision } from '../../engine';
+import { ApprovalDecision } from '@aw-utils/ticketing-engine';
 
 export class DecideApprovalDto {
   @ApiProperty({ enum: ['approve', 'reject'] })

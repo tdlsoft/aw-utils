@@ -13,7 +13,7 @@
 ### 1.1 Core Engineering Tenets
 1. **White-Label Multi-Organization by Default:** One single `ticketing-frontend` deployment serves multiple organizations. Brand name, logo, favicon, primary/accent colors, and typography are injected dynamically from tenant configuration into CSS custom properties (`tokens.css`)—never hardcoded in components.
 2. **Contract-First Type Safety:** API request/response types (`types/api.ts`) are generated directly from `ticketing-backend/docs/openapi.yaml`.
-3. **Zero Business Rules in the Browser:** Dependency blocking, cascading holds, parent auto-completion, approval gates, and completion permanence are enforced solely by `ticketing-backend`. The UI renders API flags (`isBlocked`, `recheckRequired`, `wouldCompleteTask`) and domain error codes.
+3. **Zero Business Rules in the Browser:** Dependency blocking, cascading holds, parent auto-completion, approval gates, and completion permanence are enforced solely by `ticketing-backend`. The UI renders API flags (`isBlocked`, `recheckRequired`, `wouldCompleteTask`) and error codes.
 4. **Mobile-First Responsive Design:** Every screen is designed for **360 × 800** first, scaling cleanly to `768px`, `1024px`, and `1440px` with zero horizontal page scroll.
 5. **Unidirectional Layering:** Dependencies flow strictly downward (`app/ → features/ → components/, hooks/ → lib/, types/`). Shared `components/` never import from `features/`.
 
@@ -26,7 +26,7 @@
   └── Data & Theme Layer (lib/, styles/): apiRequest(), TanStack Query, Dynamic Theme Tokens
                  │  HTTPS / REST (Bearer JWT + x-correlation-id)
                  ▼
-[ Nginx Reverse Proxy (SSL) ] ──▶ [ ticketing-backend (NestJS) ] ──▶ [ @aw-utils/ticketing ]
+[ Nginx Reverse Proxy (SSL) ] ──▶ [ ticketing-backend (NestJS) ] ──▶ [ @aw-utils/ticketing-engine ]
 ```
 
 ### 1.3 White-Label Multi-Organization Theming & Terminology
@@ -139,7 +139,7 @@ ticketing-frontend/
    - *Task List:* Server-side search/filter by subject, status, or template.
    - *Create Task Modal:* Switch between **From Template** (`templateCode`, showing `duplicateWarning` banner if active task exists) and **Ad-hoc Task** (`title`).
    - *Task Detail (`/tasks/[taskUuid]`):* Interactive `TaskTreeViewer`, leaf-only progress bar, quick actions (`start`, `complete`, `hold`, `resume`, `reopen`), and `SlideOverDrawer` for activity/comments.
-5. **Tickets (`features/tickets/`):** Unified `ViewContainer` (List / Kanban / Tree), server-driven `allowedTransitions[]` on drag-and-drop (rolling back with domain error toast if `BLOCKED` or `APPROVAL_REQUIRED`), `dryRun: true` permanent-completion confirmation flow, Quick Create from topbar, and ad-hoc child ticket creation modal.
+5. **Tickets (`features/tickets/`):** Unified `ViewContainer` (List / Kanban / Tree), server-driven `allowedTransitions[]` on drag-and-drop (rolling back with error toast if `BLOCKED` or `APPROVAL_REQUIRED`), `dryRun: true` permanent-completion confirmation flow, Quick Create from topbar, and ad-hoc child ticket creation modal.
 6. **Approvals (`features/approvals/`):** Role-filtered Pending Approval Inbox with **Approve**, **Reject** (mandatory comment), and **Override** (mandatory reason) modals.
 7. **Reports (`features/reports/`):** `taskSummary` (avg & P90 completion), `bottlenecks` (slowest template steps), `approvals` turnaround, and `overdue` list.
 

@@ -5,7 +5,7 @@
  * Strategy: Mocks Sequelize models and getTicketingSequelize() transaction wrapper to verify business rules in isolation.
  */
 
-import { DomainError } from '../../src/errors/domain-error';
+import { AppError } from '../../src/errors/app-error';
 import * as initMod from '../../src/init';
 import {
   TaskTemplateDependency,
@@ -48,7 +48,7 @@ describe('Template Library & Tenant Templates', () => {
   it('getLibraryTemplate throws NOT_FOUND when code does not exist', async () => {
     jest.spyOn(TemplateLibrary, 'findOne').mockResolvedValue(null);
 
-    await expect(getLibraryTemplate(ctx, 'MISSING')).rejects.toThrow(DomainError);
+    await expect(getLibraryTemplate(ctx, 'MISSING')).rejects.toThrow(AppError);
   });
 
   // Scenario: Adopting a global template copies header, items, and dependencies into tenant tables

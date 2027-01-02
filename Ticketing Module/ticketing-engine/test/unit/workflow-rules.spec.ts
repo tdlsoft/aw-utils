@@ -1,14 +1,14 @@
-import { DomainError } from '../../src/errors/domain-error';
+import { AppError } from '../../src/errors/app-error';
 import { assertNoDependencyCycle, buildTaskTree, FlatTicketRecord } from '../../src/modules/workflow-rules';
 
 describe('ticketing-engine workflow rules', () => {
   describe('assertNoDependencyCycle', () => {
     it('rejects self-dependency with DEPENDENCY_CYCLE', () => {
-      expect(() => assertNoDependencyCycle([], 10, 10)).toThrow(DomainError);
+      expect(() => assertNoDependencyCycle([], 10, 10)).toThrow(AppError);
       try {
         assertNoDependencyCycle([], 10, 10);
       } catch (err) {
-        expect((err as DomainError).code).toBe('DEPENDENCY_CYCLE');
+        expect((err as AppError).code).toBe('DEPENDENCY_CYCLE');
       }
     });
 
@@ -18,7 +18,7 @@ describe('ticketing-engine workflow rules', () => {
         { itemId: 3, dependsOnId: 2 }  // 3 waits for 2
       ];
       // Adding 1 waits for 3 creates cycle 1 -> 3 -> 2 -> 1
-      expect(() => assertNoDependencyCycle(edges, 1, 3)).toThrow(DomainError);
+      expect(() => assertNoDependencyCycle(edges, 1, 3)).toThrow(AppError);
     });
 
     it('allows valid DAG dependency edge', () => {
@@ -32,7 +32,7 @@ describe('ticketing-engine workflow rules', () => {
       {
         id: 100,
         parentId: null,
-        title: 'Customer Onboarding (DT Identification)',
+        title: 'New client onboarding: Direct Tax',
         sequence: 0,
         status: 'in_progress',
         requiresApproval: false,
@@ -47,7 +47,7 @@ describe('ticketing-engine workflow rules', () => {
       {
         id: 101,
         parentId: 100,
-        title: 'Collect & Verify PAN Card',
+        title: 'Collect KYC documents',
         sequence: 1,
         status: 'in_progress',
         requiresApproval: false,
@@ -62,7 +62,7 @@ describe('ticketing-engine workflow rules', () => {
       {
         id: 102,
         parentId: 100,
-        title: 'Manager KYC Sign-Off',
+        title: 'Manager sign-off',
         sequence: 2,
         status: 'new',
         requiresApproval: true,
@@ -101,7 +101,7 @@ describe('ticketing-engine workflow rules', () => {
           subjectId: 'C-104'
         },
         baseTickets,
-        [{ itemId: 102, dependsOnId: 101 }] // Manager KYC Sign-Off waits for PAN Card
+        [{ itemId: 102, dependsOnId: 101 }] // Manager sign-off waits for KYC documents
       );
 
       expect(tree.progress.totalLeafCount).toBe(2); // 101 and 103 (100 and 102 are parents)

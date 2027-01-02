@@ -6,6 +6,7 @@ on:
     paths:
       - 'logger/**'
       - 'audit trail mvp/audit-trail-client/**'
+      - 'Ticketing Module/ticketing-engine/**'
       - '.github/workflows/publish-packages.yml'
   workflow_dispatch:
 
@@ -103,4 +104,49 @@ jobs:
         with:
           tag_name: audit-trail-client@${{ steps.publish.outputs.version }}
           name: '@tdlsoft/audit-trail-client@${{ steps.publish.outputs.version }}'
+          generate_release_notes: true
+
+  publish-ticketing-engine:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Ticketing Module/ticketing-engine
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@tdlsoft'
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+      - name: Set GitHub Packages scope (@tdlsoft/ticketing-engine)
+        run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.name='@tdlsoft/ticketing-engine';p.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
+
+      - name: Publish @tdlsoft/ticketing-engine (skip if version exists)
+        id: publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PKG=$(node -p "require('./package.json').name")
+          VER=$(node -p "require('./package.json').version")
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          if npm view "${PKG}@${VER}" version >/dev/null 2>&1; then
+            echo "${PKG}@${VER} is already published — skipping."
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          else
+            npm publish
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create GitHub Release (ticketing-engine)
+        if: steps.publish.outputs.published == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ticketing-engine@${{ steps.publish.outputs.version }}
+          name: '@tdlsoft/ticketing-engine@${{ steps.publish.outputs.version }}'
           generate_release_notes: true

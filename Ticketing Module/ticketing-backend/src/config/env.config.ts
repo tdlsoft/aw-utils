@@ -8,7 +8,6 @@ export interface AppConfig {
   jwtSecret: string;
   logLevel: string;
   corsOrigins: string[];
-  runMigrations: boolean;
 }
 
 function loadDotEnvIfPresent(): void {
@@ -62,7 +61,6 @@ export function loadEnvConfig(): AppConfig {
     corsOrigins: (process.env.CORS_ORIGINS ?? 'http://localhost:3000')
       .split(',')
       .map((s) => s.trim())
-      .filter(Boolean),
-    runMigrations: process.env.RUN_MIGRATIONS === 'true'
+      .filter(Boolean)
   };
 }

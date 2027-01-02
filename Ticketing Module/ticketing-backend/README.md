@@ -14,6 +14,14 @@ Standalone NestJS + PostgreSQL (Sequelize + Umzug) ticketing microservice suppor
 
 ## 2. Installation
 
+The ticketing engine comes from the `@aw-utils/ticketing-engine` package, published to GitHub Packages as `@tdlsoft/ticketing-engine` (source: `../ticketing-engine`). Log in once per machine, with your GitHub username and a token with `read:packages` as the password:
+
+```bash
+npm login --scope=@tdlsoft --registry=https://npm.pkg.github.com --auth-type=legacy
+```
+
+Then install:
+
 ```bash
 cd "d:\OFFICE WORK\SKJ\Ticketing Module\ticketing-backend"
 npm install
@@ -37,11 +45,27 @@ cp .env.example .env
 | `JWT_SECRET` | Secret for signing/verifying JWT tokens | `replace_with_long_random_secret` |
 | `LOG_LEVEL` | Logger verbosity | `info` |
 | `CORS_ORIGINS` | Comma-separated allowed origins | `http://localhost:3000` |
-| `RUN_MIGRATIONS` | Run Umzug DB migrations on startup (`true`/`false`) | `false` |
-| `RUN_SEED` | Seed initial data on startup (`true`/`false`) | `false` |
 | `SERVICE_API_KEYS` | Optional API keys (`key:tenantId:ORGANIZATION\|INDIVIDUAL`) | `sk_test_123:1:ORGANIZATION` |
 
-> **Tip:** On first run against a fresh database, set `RUN_MIGRATIONS=true` (and optionally `RUN_SEED=true`) in `.env` so tables are created automatically.
+### Migrations and seed data
+
+Both run automatically on every start, so the database user needs rights to create schemas and tables.
+
+1. The engine applies its schema migrations.
+2. The seed migrations load the template library: every `.xlsx` or `.csv` file in `seeds/data/`.
+
+**To add templates, put the file in `seeds/data/` and restart the app.** Each file is loaded once per database and recorded by name in `ticketing.ticketing_seed_migrations`.
+
+- Templates whose code (Service ID) already exists are skipped, so editing a loaded file does not update them.
+- The file needs these columns: Service ID, Service, Task ID, Task, Sub-task ID, Sub-task, Control point / reminder.
+- Optional columns: `Approver role` (default `PARTNER`) and `Depends on` (comma-separated task or sub-task IDs from the same service).
+- A file that cannot be read stops the app from starting.
+
+To load a file without restarting the app:
+
+```bash
+npm run seed -- "my-catalogue.xlsx"
+```
 
 ---
 

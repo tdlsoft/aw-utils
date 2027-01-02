@@ -2,7 +2,7 @@ import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
 import { CurrentContext } from '../../common/decorators/current-context.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { TicketingContext } from '../../engine';
+import { TicketingContext } from '@aw-utils/ticketing-engine';
 import { CreateDirectTicketDto } from './direct-ticket.dto';
 import { DirectTicketService } from './direct-ticket.service';
 

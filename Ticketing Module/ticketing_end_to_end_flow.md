@@ -22,7 +22,7 @@ flowchart TD
     J --> K["PostgreSQL"]
     I -.->|"Returns data"| L["ResponseEnvelopeInterceptor"]
     L --> M["{ success: true, data, meta }"]
-    I -.->|"Throws DomainError / Error"| N["GlobalExceptionFilter"]
+    I -.->|"Throws AppError / Error"| N["GlobalExceptionFilter"]
     N --> O["{ success: false, error, meta }"]
 ```
 
@@ -59,12 +59,12 @@ When you run `npm run start:dev` or `node dist/main.js`:
   - `APP_FILTER`: `GlobalExceptionFilter`
   - `APP_INTERCEPTOR`: `ResponseEnvelopeInterceptor`
 
-### 2.3 `src/database/database.module.ts` & `src/engine/init.ts`
+### 2.3 `src/database/database.module.ts` & `@aw-utils/ticketing-engine`
 1. Creates a single `Sequelize` instance pointing to `DATABASE_URL` (`dialect: 'postgres'`, `logging: false`).
 2. `onModuleInit()` runs:
-   - `initTicketing({ sequelize: this.sequelize, schema: 'ticketing' })` — registers all Sequelize models on the host's connection under the `ticketing` PostgreSQL schema.
-   - If `RUN_MIGRATIONS=true`, executes Umzug migrations (`runTicketingMigrations`).
-   - If `RUN_SEED=true`, seeds global master templates (`seedTemplateLibrary(1)`).
+   - `await initTicketing({ sequelize: this.sequelize, schema: 'ticketing' })` — registers all Sequelize models on the host's connection under the `ticketing` PostgreSQL schema.
+   - `initTicketing` then applies the engine's pending Umzug schema migrations.
+   - `await runSeedMigrations(this.sequelize)` loads each new `.xlsx` or `.csv` file in `seeds/data/` into the template library, once per database.
 3. `onModuleDestroy()` calls `this.sequelize.close()` during graceful shutdown.
 
 ---
@@ -91,9 +91,9 @@ Wraps **every successful response** into a standard envelope with a correlation 
    - **If yes:** keeps `data` flat (avoids double-wrapping `data.data`) and merges `correlationId` + `timestamp` into existing `meta` (e.g., `{ page, pageSize, total, correlationId, timestamp }`).
    - **If no:** wraps the payload as `{ success: true, data: payload, meta: { correlationId, timestamp } }`.
 
-### 3.4 `src/common/filters/global-exception.filter.ts` & `src/engine/errors/domain-error.ts`
+### 3.4 `src/common/filters/global-exception.filter.ts` & `src/engine/errors/app-error.ts`
 Catches **every thrown error** and converts it to `{ success: false, error: { code, message, details }, meta: { correlationId, timestamp } }`:
-- **`DomainError`** (from `src/engine/`): mapped directly using `STATUS_BY_CODE`:
+- **`AppError`** (from `src/engine/`): mapped directly using `STATUS_BY_CODE`:
   - `NOT_FOUND` → `404`
   - `FORBIDDEN` → `403`
   - `INVALID_INPUT`, `INVALID_TEMPLATE` → `400`
@@ -112,7 +112,7 @@ Contains two pure (DB-free) functions:
 - **`assertNoDependencyCycle(edges, itemId, dependsOnId)`**
   - Rejects self-dependency (`itemId === dependsOnId`).
   - Builds an adjacency list and runs **BFS starting at `dependsOnId`**.
-  - If `itemId` is reachable from `dependsOnId`, adding `itemId -> dependsOnId` would form a cycle → throws `DomainError('DEPENDENCY_CYCLE')`.
+  - If `itemId` is reachable from `dependsOnId`, adding `itemId -> dependsOnId` would form a cycle → throws `AppError('DEPENDENCY_CYCLE')`.
 - **`buildTaskTree(meta, flatTickets, edges, recheckIds)`**
   - Converts flat DB rows into a nested tree rooted at the single ticket with `parentId === null`.
   - Runs **`propagateBlockers(node, ancestorBlockers)`** top-down: a ticket's `blockedBy` list combines its **own** incomplete prerequisites **plus** any incomplete prerequisites inherited from ancestors (`isBlocked = blockedBy.length > 0`).

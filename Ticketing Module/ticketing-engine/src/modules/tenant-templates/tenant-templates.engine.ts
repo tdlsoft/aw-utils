@@ -1,5 +1,5 @@
 import { getTicketingSequelize } from '../../init';
-import { DomainError } from '../../errors/domain-error';
+import { AppError } from '../../errors/app-error';
 import {
   TaskTemplateDependency,
   TemplateLibrary,
@@ -25,7 +25,7 @@ export async function adoptTemplate(
       transaction
     });
     if (!library) {
-      throw new DomainError('NOT_FOUND', `Global template '${input.libraryCode}' not found.`);
+      throw new AppError('NOT_FOUND', `Global template '${input.libraryCode}' not found.`);
     }
 
     const targetCode = input.customCode ?? library.code;
@@ -34,7 +34,7 @@ export async function adoptTemplate(
       transaction
     });
     if (duplicate) {
-      throw new DomainError('INVALID_TEMPLATE', `Tenant template code '${targetCode}' already exists.`);
+      throw new AppError('INVALID_TEMPLATE', `Tenant template code '${targetCode}' already exists.`);
     }
 
     const tenantTemplate = await TenantTaskTemplate.create(
@@ -111,7 +111,7 @@ export async function createTemplate(
   input: CreateTemplateInput
 ): Promise<TenantTaskTemplate> {
   if (!input.code?.trim() || !input.name?.trim() || !input.items?.length) {
-    throw new DomainError('INVALID_TEMPLATE', 'Template code, name, and at least one item are required.');
+    throw new AppError('INVALID_TEMPLATE', 'Template code, name, and at least one item are required.');
   }
 
   const sequelize = getTicketingSequelize();
@@ -121,12 +121,12 @@ export async function createTemplate(
       transaction
     });
     if (existing) {
-      throw new DomainError('INVALID_TEMPLATE', `Template code '${input.code}' already exists for tenant.`);
+      throw new AppError('INVALID_TEMPLATE', `Template code '${input.code}' already exists for tenant.`);
     }
 
     const rootCount = input.items.filter((i) => !i.parentKey).length;
     if (rootCount !== 1) {
-      throw new DomainError('INVALID_TEMPLATE', 'Template must contain exactly one root item (parentKey = null).');
+      throw new AppError('INVALID_TEMPLATE', 'Template must contain exactly one root item (parentKey = null).');
     }
 
     const template = await TenantTaskTemplate.create(
@@ -143,7 +143,7 @@ export async function createTemplate(
     const keyToId = new Map<string, number>();
     for (const item of input.items) {
       if (keyToId.has(item.key)) {
-        throw new DomainError('INVALID_TEMPLATE', `Duplicate item key '${item.key}'.`);
+        throw new AppError('INVALID_TEMPLATE', `Duplicate item key '${item.key}'.`);
       }
       const created = await TenantTaskTemplateItem.create(
         {
@@ -167,7 +167,7 @@ export async function createTemplate(
         const itemId = keyToId.get(item.key)!;
         const parentId = keyToId.get(item.parentKey);
         if (!parentId) {
-          throw new DomainError('INVALID_TEMPLATE', `Unknown parentKey '${item.parentKey}' on '${item.key}'.`);
+          throw new AppError('INVALID_TEMPLATE', `Unknown parentKey '${item.parentKey}' on '${item.key}'.`);
         }
         await TenantTaskTemplateItem.update({ parentId }, { where: { id: itemId }, transaction });
       }
@@ -178,7 +178,7 @@ export async function createTemplate(
       const itemId = keyToId.get(dep.itemKey);
       const dependsOnId = keyToId.get(dep.dependsOnKey);
       if (!itemId || !dependsOnId) {
-        throw new DomainError('INVALID_TEMPLATE', 'Dependency references unknown itemKey.');
+        throw new AppError('INVALID_TEMPLATE', 'Dependency references unknown itemKey.');
       }
       assertNoDependencyCycle(edges, itemId, dependsOnId);
       edges.push({ itemId, dependsOnId });
@@ -213,7 +213,7 @@ export async function getTemplate(
 
   const template = await TenantTaskTemplate.findOne({ where });
   if (!template) {
-    throw new DomainError('NOT_FOUND', `Tenant template '${idOrCode}' not found.`);
+    throw new AppError('NOT_FOUND', `Tenant template '${idOrCode}' not found.`);
   }
 
   const items = await TenantTaskTemplateItem.findAll({

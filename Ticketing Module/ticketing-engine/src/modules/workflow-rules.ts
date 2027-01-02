@@ -1,4 +1,4 @@
-import { DomainError } from '../errors/domain-error';
+import { AppError } from '../errors/app-error';
 import { StatusBeforeHold, TaskTreeResult, TicketNode, TicketStatus } from '../types';
 
 export interface FlatTicketRecord {
@@ -31,7 +31,7 @@ export function assertNoDependencyCycle(
   dependsOnId: number
 ): void {
   if (itemId === dependsOnId) {
-    throw new DomainError('DEPENDENCY_CYCLE', 'A ticket cannot depend on itself.');
+    throw new AppError('DEPENDENCY_CYCLE', 'A ticket cannot depend on itself.');
   }
 
   const adj = new Map<number, number[]>();
@@ -47,7 +47,7 @@ export function assertNoDependencyCycle(
   while (queue.length > 0) {
     const current = queue.shift()!;
     if (current === itemId) {
-      throw new DomainError('DEPENDENCY_CYCLE', 'Adding this dependency would create a cycle.', {
+      throw new AppError('DEPENDENCY_CYCLE', 'Adding this dependency would create a cycle.', {
         itemId,
         dependsOnId
       });
@@ -116,7 +116,7 @@ export function buildTaskTree(
   }
 
   if (!root) {
-    throw new DomainError('NOT_FOUND', `Root ticket not found for task ${meta.taskId}.`);
+    throw new AppError('NOT_FOUND', `Root ticket not found for task ${meta.taskId}.`);
   }
 
   // Compute direct + inherited ancestor blockers top-down.

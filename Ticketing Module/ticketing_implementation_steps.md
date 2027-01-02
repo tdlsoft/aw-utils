@@ -16,7 +16,7 @@ A concise, ordered execution plan to build and ship **`ticketing-engine`** (NPM 
    - Tenant Master: `tenant_task_templates`, `tenant_task_template_items`, `task_template_dependency`
    - Runtime & Activity: `task`, `ticket`, `ticket_dependency`, `ticket_approval`, `ticket_activity`
    - Include all `CHECK` constraints, partial `UNIQUE` indexes (`WHERE parent_id IS NULL`, `WHERE state = 'pending'`), performance indexes, and reporting SQL views.
-4. **Seed Global Library:** Add Umzug/seed script for initial `template_library*` master templates using standardized codes (e.g., `customer_onboarding_DT_customer_ing`).
+4. **Seed Global Library:** Add Umzug/seed script for initial `template_library*` master templates using the catalogue Service ID as the code (e.g., `ON-DT`).
 5. **Sequelize Models & Core `ctx` Functions:** Implement typed models and pure engine functions accepting `ctx = { tenantId, actor: { id, roles } }`:
    - Templates (`createTemplate`, `adoptTemplate`, `listTemplates`, `getTemplate`, DAG cycle validation)
    - Tasks (`createTask` template/ad-hoc, `listTasks`, single-pass `getTask` tree assembly)

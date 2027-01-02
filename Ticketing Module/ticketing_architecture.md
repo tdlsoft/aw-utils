@@ -100,24 +100,23 @@ All runtime configuration is validated at application startup (fail-fast). The s
 
 ### 2.3 Repository Structure (Engine Package + Backend Host)
 The backend ecosystem is split into two separate repositories:
-1. **`@aw-utils/ticketing` (`ticketing-engine/`):** Standalone NPM package containing all Sequelize models, Umzug migrations, workflow engine, and pure `ctx`-based domain functions.
-2. **`ticketing-backend/`:** Thin NestJS host application that installs `@aw-utils/ticketing` (`npm install @aw-utils/ticketing`), passes its Sequelize connection to `initTicketing(...)`, and exposes authenticated REST endpoints.
+1. **`@aw-utils/ticketing-engine` (`ticketing-engine/`):** Standalone NPM package containing all Sequelize models, Umzug migrations, workflow engine, and pure `ctx`-based domain functions.
+2. **`ticketing-backend/`:** Thin NestJS host application that installs `@aw-utils/ticketing-engine` (`npm install @aw-utils/ticketing-engine`), passes its Sequelize connection to `initTicketing(...)`, and exposes authenticated REST endpoints.
 
-#### Repository 1: `ticketing-engine/` *(Standalone NPM Package: `@aw-utils/ticketing`)*
+#### Repository 1: `ticketing-engine/` *(Standalone NPM Package: `@aw-utils/ticketing-engine`)*
 ```text
-ticketing-engine/                        # Standalone NPM Package (@aw-utils/ticketing)
+ticketing-engine/                        # Standalone NPM Package (@aw-utils/ticketing-engine)
   package.json                           # Exports compiled JS + TypeScript types (zero NestJS/HTTP deps)
   src/
     index.ts                             # Public exports: initTicketing + domain functions + error classes
     init.ts                              # initTicketing({ sequelize, schema }) binding DB connection
     types/                               # TicketingContext (ctx), DTOs, status/approval unions
-    errors/                              # DomainError & standard codes (BLOCKED, HELD_BY_PARENT, ...)
+    errors/                              # AppError & standard codes (BLOCKED, HELD_BY_PARENT, ...)
     models/                              # sequelize-typescript models (template_library*, tenant_*, task, ticket*)
     migrations/                          # Umzug forward-only SQL migrations for the ticketing schema
-    seeds/                               # Global template_library* seed scripts
     modules/
       workflow-rules.ts                  # Pure DAG cycle check, single-pass buildTaskTree, blockers, leaf progress
-      template-library/                  # template-library.engine.ts (listLibraryTemplates, getLibraryTemplate)
+      template-library/                  # template-library.engine.ts (createLibraryTemplate(s), list/get)
       tenant-templates/                  # tenant-templates.engine.ts (adoptTemplate, createTemplate, list/get)
       tasks/                             # tasks.engine.ts (createTask, getTask, listTasks, recheck calculation)
       tickets/                           # tickets.engine.ts (transition, LOCK.UPDATE, dryRun, hold/rollup, add/update/list)
@@ -131,8 +130,8 @@ ticketing-engine/                        # Standalone NPM Package (@aw-utils/tic
 
 #### Repository 2: `ticketing-backend/` *(NestJS Host REST Application)*
 ```text
-ticketing-backend/                       # NestJS Host REST Application (imports @aw-utils/ticketing)
-  package.json                           # Depends on "@aw-utils/ticketing"
+ticketing-backend/                       # NestJS Host REST Application (imports @aw-utils/ticketing-engine)
+  package.json                           # Depends on "@aw-utils/ticketing-engine"
   src/
     main.ts                              # Bootstrap, global ValidationPipe, CORS, Swagger/OpenAPI
     app.module.ts                        # Root module wiring config, database, guards, and REST controllers
@@ -140,7 +139,7 @@ ticketing-backend/                       # NestJS Host REST Application (imports
     common/
       decorators/                        # @CurrentContext() -> builds ctx = { tenantId, actor: { id, roles } }
       dto/                               # Shared PaginationQueryDto (page, pageSize <= 100)
-      filters/                           # Global exception filter -> maps DomainError to uniform JSON envelope
+      filters/                           # Global exception filter -> maps AppError to uniform JSON envelope
       guards/                            # JwtAuthGuard, PermissionsGuard
       interceptors/                      # Response envelope formatter & correlation-id logger interceptor
     database/
@@ -166,7 +165,7 @@ ticketing-backend/                       # NestJS Host REST Application (imports
 ### 3.1 Four-Layer Unidirectional Flow
 Dependencies flow strictly downward. Lower layers never import from upper layers:
 1. **Controller Layer:** Extracts authenticated `RequestContext` (`tenantId`, `actorId`, `roles`, `correlationId`), validates DTOs, delegates to the Service layer, and formats the uniform response envelope. Contains zero business logic or SQL.
-2. **Engine Layer (`@aw-utils/ticketing`):** Orchestrates transactions, acquires `LOCK.UPDATE` row locks, enforces workflow rules (`BR-001`–`BR-018`), resolves cascading/roll-up effects, and records `ticket_activity`.
+2. **Engine Layer (`@aw-utils/ticketing-engine`):** Orchestrates transactions, acquires `LOCK.UPDATE` row locks, enforces workflow rules (`BR-001`–`BR-018`), resolves cascading/roll-up effects, and records `ticket_activity`.
 3. **Repository / Data Access Layer:** Executes parameterized PostgreSQL queries scoped by `tenant_id`. Never contains workflow branching.
 4. **Database Schema Layer:** Enforces structural integrity (`PK`, `FK`, `CHECK`, partial `UNIQUE` indexes).
 
@@ -204,7 +203,7 @@ Every REST endpoint returns one deterministic JSON structure.
 }
 ```
 
-**Standard Domain Error Codes:**
+**Standard Error Codes:**
 `NOT_FOUND`, `FORBIDDEN`, `INVALID_INPUT`, `INVALID_TEMPLATE`, `INVALID_TRANSITION`, `BLOCKED`, `HELD_BY_PARENT`, `APPROVAL_REQUIRED`, `TICKET_COMPLETED`, `TEMPLATE_ITEMS_ONLY`, `DEPENDENCY_CYCLE`.
 
 ### 3.3 Pagination, Query Limits & Rate Limiting
@@ -234,7 +233,7 @@ All ticketing tables reside in a dedicated PostgreSQL schema (`ticketing`):
   - `ticket.status`: `'new' | 'in_progress' | 'pending_approval' | 'on_hold' | 'completed'` (`DEFAULT 'new'`).
   - `ticket_approval.state`: `'pending' | 'approved' | 'rejected' | 'overridden' | 'cancelled'` (`DEFAULT 'pending'`).
 - **Template Code Naming Convention:**
-  - Use structured, self-describing codes in `template_library.code` and `tenant_task_templates.code` following `<process>_<dept>_<scope>` (e.g., `customer_onboarding_DT_customer_ing` for Direct Tax customer identification documents), ensuring predictability across host services and reports.
+  - Templates loaded from a task catalogue use its Service ID as `template_library.code` (e.g., `ON-DT`, `S01`), so codes must be unique across catalogue files.
 
 ### 4.3 Concurrency Control & Pessimistic Row Locking
 To prevent race conditions when two users modify the same task concurrently (e.g., completing sibling items simultaneously or holding while completing):

@@ -1,12 +1,12 @@
 import { ForbiddenException, ValidationPipe } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { DomainError } from '../src/engine';
+import { AppError } from '@aw-utils/ticketing-engine';
 import { GlobalExceptionFilter } from '../src/common/filters/global-exception.filter';
 import { PermissionsGuard } from '../src/common/guards/permissions.guard';
 import { PaginationQueryDto } from '../src/common/dto/pagination.dto';
 
 describe('ticketing-backend GlobalExceptionFilter, PermissionsGuard & DTOs', () => {
-  it('maps DomainError into the uniform error envelope', () => {
+  it('maps AppError into the uniform error envelope', () => {
     const filter = new GlobalExceptionFilter();
     const json = jest.fn();
     const status = jest.fn().mockReturnValue({ json });
@@ -18,7 +18,7 @@ describe('ticketing-backend GlobalExceptionFilter, PermissionsGuard & DTOs', () 
       })
     } as never;
 
-    filter.catch(new DomainError('BLOCKED', 'Blocked by PAN verification', { blockedBy: [101] }), host);
+    filter.catch(new AppError('BLOCKED', 'Blocked by PAN verification', { blockedBy: [101] }), host);
 
     expect(status).toHaveBeenCalledWith(409);
     expect(json).toHaveBeenCalledWith(

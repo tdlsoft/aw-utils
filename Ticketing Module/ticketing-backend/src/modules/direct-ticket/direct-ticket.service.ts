@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { createTask, TicketingContext } from '../../engine';
+import { createTask, TicketingContext } from '@aw-utils/ticketing-engine';
 import { CreateDirectTicketDto } from './direct-ticket.dto';
 
 @Injectable()

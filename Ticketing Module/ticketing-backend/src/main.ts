@@ -21,7 +21,7 @@ async function bootstrap(): Promise<void> {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Ticketing Backend API')
-    .setDescription('REST API wrapping @aw-utils/ticketing')
+    .setDescription('REST API wrapping @aw-utils/ticketing-engine')
     .setVersion('1.0')
     .addBearerAuth()
     .build();

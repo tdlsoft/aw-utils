@@ -5,7 +5,7 @@ import {
   HttpException,
   HttpStatus
 } from '@nestjs/common';
-import { DomainError } from '../../engine';
+import { AppError } from '@aw-utils/ticketing-engine';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -17,7 +17,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const correlationId = (req.headers?.['x-correlation-id'] as string) ?? 'unknown';
     const timestamp = new Date().toISOString();
 
-    if (exception instanceof DomainError) {
+    if (exception instanceof AppError) {
       res.status(exception.httpStatus).json({
         success: false,
         error: {

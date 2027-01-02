@@ -9,8 +9,9 @@ const MIGRATION_ADVISORY_LOCK_KEY = 982451653;
  */
 export async function runTicketingMigrations(sequelize: Sequelize, schema = 'ticketing'): Promise<void> {
   const queryInterface = sequelize.getQueryInterface();
-  await sequelize.query(`SELECT pg_advisory_lock(${MIGRATION_ADVISORY_LOCK_KEY})`);
-  try {
+  // The transaction pins the lock to one connection and releases it on commit or rollback.
+  await sequelize.transaction(async (transaction) => {
+    await sequelize.query(`SELECT pg_advisory_xact_lock(${MIGRATION_ADVISORY_LOCK_KEY})`, { transaction });
     await sequelize.query(`CREATE SCHEMA IF NOT EXISTS "${schema}"`);
     const umzug = new Umzug({
       migrations: [
@@ -28,7 +29,5 @@ export async function runTicketingMigrations(sequelize: Sequelize, schema = 'tic
       logger: undefined
     });
     await umzug.up();
-  } finally {
-    await sequelize.query(`SELECT pg_advisory_unlock(${MIGRATION_ADVISORY_LOCK_KEY})`);
-  }
+  });
 }

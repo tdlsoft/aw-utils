@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { Op } from 'sequelize';
-import { DomainError } from '../../errors/domain-error';
+import { AppError } from '../../errors/app-error';
 import { getTicketingSequelize } from '../../init';
 import { Task, Ticket, TicketApproval, TicketDependency } from '../../models';
 import {
@@ -31,7 +31,7 @@ export async function transition(
 ): Promise<{ ticket: Ticket; wouldCompleteTask: boolean }> {
   const initialTicket = await Ticket.findOne({ where: { id: ticketId, tenantId: ctx.tenantId } });
   if (!initialTicket) {
-    throw new DomainError('NOT_FOUND', `Ticket ${ticketId} not found.`);
+    throw new AppError('NOT_FOUND', `Ticket ${ticketId} not found.`);
   }
 
   const sequelize = getTicketingSequelize();
@@ -44,7 +44,7 @@ export async function transition(
         transaction
       });
       if (!task) {
-        throw new DomainError('NOT_FOUND', `Task ${initialTicket.taskId} not found.`);
+        throw new AppError('NOT_FOUND', `Task ${initialTicket.taskId} not found.`);
       }
 
       const allTickets = await Ticket.findAll({
@@ -56,7 +56,7 @@ export async function transition(
         transaction
       });
 
-      const byId = new Map<number, Ticket>(allTickets.map((t) => [t.id, t]));
+      const byId = new Map<number, Ticket>(allTickets.map((t) => [Number(t.id), t]));
       const childrenByParent = new Map<number, Ticket[]>();
       let rootTicket: Ticket | null = null;
 
@@ -64,20 +64,25 @@ export async function transition(
         if (t.parentId === null) {
           rootTicket = t;
         } else {
-          const arr = childrenByParent.get(t.parentId) ?? [];
+          const parentKey = Number(t.parentId);
+          const arr = childrenByParent.get(parentKey) ?? [];
           arr.push(t);
-          childrenByParent.set(t.parentId, arr);
+          childrenByParent.set(parentKey, arr);
         }
       }
 
       if (!rootTicket) {
-        throw new DomainError('NOT_FOUND', 'Root ticket missing.');
+        throw new AppError('NOT_FOUND', 'Root ticket missing.');
       }
       if (rootTicket.status === 'completed') {
-        throw new DomainError('TICKET_COMPLETED', 'Completed tasks are permanently read-only.');
+        throw new AppError('TICKET_COMPLETED', 'Completed tasks are permanently read-only.');
       }
 
-      const target = byId.get(ticketId)!;
+      const targetId = Number(ticketId);
+      const target = byId.get(targetId);
+      if (!target) {
+        throw new AppError('NOT_FOUND', `Ticket ${ticketId} not found.`);
+      }
       const deps = await TicketDependency.findAll({
         where: { itemId: allTickets.map((t) => t.id) },
         transaction
@@ -86,7 +91,7 @@ export async function transition(
       const tree = await loadTaskTreeInTx(ctx.tenantId, task.id, transaction);
       const nodeById = new Map<number, { isBlocked: boolean; blockedBy: unknown[] }>();
       const indexTree = (n: typeof tree.root): void => {
-        nodeById.set(n.id, { isBlocked: n.isBlocked, blockedBy: n.blockedBy });
+        nodeById.set(Number(n.id), { isBlocked: n.isBlocked, blockedBy: n.blockedBy });
         n.children.forEach(indexTree);
       };
       indexTree(tree.root);
@@ -96,23 +101,23 @@ export async function transition(
 
       const getDescendants = (rootId: number): Ticket[] => {
         const result: Ticket[] = [];
-        const queue = [...(childrenByParent.get(rootId) ?? [])];
+        const queue = [...(childrenByParent.get(Number(rootId)) ?? [])];
         while (queue.length > 0) {
           const cur = queue.shift()!;
           result.push(cur);
-          queue.push(...(childrenByParent.get(cur.id) ?? []));
+          queue.push(...(childrenByParent.get(Number(cur.id)) ?? []));
         }
         return result;
       };
 
       const getAncestors = (item: Ticket): Ticket[] => {
         const ancestors: Ticket[] = [];
-        let curParentId = item.parentId;
+        let curParentId = item.parentId === null ? null : Number(item.parentId);
         while (curParentId !== null) {
           const p = byId.get(curParentId);
           if (!p) break;
           ancestors.push(p);
-          curParentId = p.parentId;
+          curParentId = p.parentId === null ? null : Number(p.parentId);
         }
         return ancestors;
       };
@@ -142,11 +147,11 @@ export async function transition(
 
       if (input.action === 'start') {
         if (target.status !== 'new') {
-          throw new DomainError('INVALID_TRANSITION', `Cannot start ticket in status '${target.status}'.`);
+          throw new AppError('INVALID_TRANSITION', `Cannot start ticket in status '${target.status}'.`);
         }
-        const blockInfo = nodeById.get(target.id);
+        const blockInfo = nodeById.get(Number(target.id));
         if (blockInfo?.isBlocked) {
-          throw new DomainError('BLOCKED', 'Ticket is blocked by unfinished prerequisites.', {
+          throw new AppError('BLOCKED', 'Ticket is blocked by unfinished prerequisites.', {
             blockedBy: blockInfo.blockedBy
           });
         }
@@ -158,35 +163,35 @@ export async function transition(
         }
       } else if (input.action === 'complete') {
         if (target.status !== 'new' && target.status !== 'in_progress') {
-          throw new DomainError('INVALID_TRANSITION', `Cannot complete ticket in status '${target.status}'.`);
+          throw new AppError('INVALID_TRANSITION', `Cannot complete ticket in status '${target.status}'.`);
         }
-        const blockInfo = nodeById.get(target.id);
+        const blockInfo = nodeById.get(Number(target.id));
         if (blockInfo?.isBlocked) {
-          throw new DomainError('BLOCKED', 'Ticket is blocked by unfinished prerequisites.', {
+          throw new AppError('BLOCKED', 'Ticket is blocked by unfinished prerequisites.', {
             blockedBy: blockInfo.blockedBy
           });
         }
 
-        const descendants = getDescendants(target.id);
+        const descendants = getDescendants(Number(target.id));
         const approvalBlockers = descendants.filter((d) => d.status !== 'completed' && d.requiresApproval);
         const needsOverrideComment =
           input.overrideApprovals && (approvalBlockers.length > 0 || target.requiresApproval);
 
         if (approvalBlockers.length > 0 && !input.overrideApprovals) {
-          throw new DomainError('APPROVAL_REQUIRED', 'Unapproved child tickets exist.', {
+          throw new AppError('APPROVAL_REQUIRED', 'Unapproved child tickets exist.', {
             blockingItems: approvalBlockers.map((b) => ({ id: b.id, title: b.title }))
           });
         }
         if (needsOverrideComment && !input.comment?.trim()) {
-          throw new DomainError('INVALID_INPUT', 'A comment is required when overriding approvals.');
+          throw new AppError('INVALID_INPUT', 'A comment is required when overriding approvals.');
         }
 
-        const subtreeIds = new Set<number>([target.id, ...descendants.map((d) => d.id)]);
+        const subtreeIds = new Set<number>([Number(target.id), ...descendants.map((d) => Number(d.id))]);
         for (const dep of deps) {
-          if (subtreeIds.has(dep.itemId) && !subtreeIds.has(dep.dependsOnId)) {
-            const prereq = byId.get(dep.dependsOnId);
+          if (subtreeIds.has(Number(dep.itemId)) && !subtreeIds.has(Number(dep.dependsOnId))) {
+            const prereq = byId.get(Number(dep.dependsOnId));
             if (prereq && prereq.status !== 'completed') {
-              throw new DomainError('BLOCKED', 'Descendant depends on unfinished work outside this subtree.', {
+              throw new AppError('BLOCKED', 'Descendant depends on unfinished work outside this subtree.', {
                 blockedBy: [{ id: prereq.id, title: prereq.title, status: prereq.status }]
               });
             }
@@ -227,7 +232,7 @@ export async function transition(
           if (task.tenantTaskTemplateId !== null) {
             for (const anc of getAncestors(target)) {
               if (!anc.autoComplete || anc.status === 'completed') break;
-              const kids = childrenByParent.get(anc.id) ?? [];
+              const kids = childrenByParent.get(Number(anc.id)) ?? [];
               if (kids.every((k) => k.status === 'completed')) {
                 if (anc.requiresApproval && !input.overrideApprovals) {
                   await setStatus(anc, 'pending_approval', 'rollup');
@@ -253,7 +258,7 @@ export async function transition(
         }
       } else if (input.action === 'hold') {
         if (target.status === 'completed' || target.status === 'on_hold') {
-          throw new DomainError('INVALID_TRANSITION', `Cannot hold ticket in status '${target.status}'.`);
+          throw new AppError('INVALID_TRANSITION', `Cannot hold ticket in status '${target.status}'.`);
         }
         const prev = target.status as StatusBeforeHold;
         await setStatus(target, 'on_hold', 'direct', {
@@ -270,10 +275,10 @@ export async function transition(
         }
       } else if (input.action === 'resume') {
         if (target.status !== 'on_hold') {
-          throw new DomainError('INVALID_TRANSITION', `Cannot resume ticket in status '${target.status}'.`);
+          throw new AppError('INVALID_TRANSITION', `Cannot resume ticket in status '${target.status}'.`);
         }
         if (getAncestors(target).some((a) => a.status === 'on_hold')) {
-          throw new DomainError('HELD_BY_PARENT', 'Cannot resume while an ancestor ticket is on hold.');
+          throw new AppError('HELD_BY_PARENT', 'Cannot resume while an ancestor ticket is on hold.');
         }
         const resumeStatus = target.statusBeforeHold ?? 'in_progress';
         const sourceId = target.holdSourceId;
@@ -290,17 +295,17 @@ export async function transition(
         }
       } else if (input.action === 'reopen') {
         if (target.status !== 'completed') {
-          throw new DomainError('INVALID_TRANSITION', 'Only completed tickets can be reopened.');
+          throw new AppError('INVALID_TRANSITION', 'Only completed tickets can be reopened.');
         }
         if (!input.comment?.trim()) {
-          throw new DomainError('INVALID_INPUT', 'A comment is required when reopening a ticket.');
+          throw new AppError('INVALID_INPUT', 'A comment is required when reopening a ticket.');
         }
-        const blockInfo = nodeById.get(target.id);
+        const blockInfo = nodeById.get(Number(target.id));
         if (blockInfo?.isBlocked) {
-          throw new DomainError('BLOCKED', 'Cannot reopen while blocked by unfinished prerequisites.');
+          throw new AppError('BLOCKED', 'Cannot reopen while blocked by unfinished prerequisites.');
         }
         if (getAncestors(target).some((a) => a.status === 'on_hold')) {
-          throw new DomainError('HELD_BY_PARENT', 'Cannot reopen while an ancestor ticket is on hold.');
+          throw new AppError('HELD_BY_PARENT', 'Cannot reopen while an ancestor ticket is on hold.');
         }
         await setStatus(target, 'in_progress', 'direct', { autoComplete: false, finishedAt: null });
         for (const anc of getAncestors(target)) {
@@ -347,10 +352,10 @@ export async function addTicket(
       transaction
     });
     if (!task) {
-      throw new DomainError('NOT_FOUND', `Task ${taskId} not found.`);
+      throw new AppError('NOT_FOUND', `Task ${taskId} not found.`);
     }
     if (task.tenantTaskTemplateId !== null) {
-      throw new DomainError('TEMPLATE_ITEMS_ONLY', 'Cannot add manual tickets to a template-based task.');
+      throw new AppError('TEMPLATE_ITEMS_ONLY', 'Cannot add manual tickets to a template-based task.');
     }
 
     const parent = await Ticket.findOne({
@@ -358,10 +363,10 @@ export async function addTicket(
       transaction
     });
     if (!parent) {
-      throw new DomainError('NOT_FOUND', `Parent ticket ${input.parentId} not found in task ${taskId}.`);
+      throw new AppError('NOT_FOUND', `Parent ticket ${input.parentId} not found in task ${taskId}.`);
     }
     if (parent.status === 'completed' || parent.status === 'pending_approval') {
-      throw new DomainError('INVALID_TRANSITION', `Cannot add child under parent in status '${parent.status}'.`);
+      throw new AppError('INVALID_TRANSITION', `Cannot add child under parent in status '${parent.status}'.`);
     }
 
     const newStatus: TicketStatus = parent.status === 'on_hold' ? 'on_hold' : 'new';
@@ -403,7 +408,7 @@ export async function addTicket(
           transaction
         });
         if (!sibling) {
-          throw new DomainError('INVALID_INPUT', `Dependency ${depId} must be a sibling under parent ${parent.id}.`);
+          throw new AppError('INVALID_INPUT', `Dependency ${depId} must be a sibling under parent ${parent.id}.`);
         }
         assertNoDependencyCycle(edges, created.id, depId);
         edges.push({ itemId: created.id, dependsOnId: depId });
@@ -437,12 +442,12 @@ export async function updateTicket(
 ): Promise<Ticket> {
   const ticket = await Ticket.findOne({ where: { id: ticketId, tenantId: ctx.tenantId } });
   if (!ticket) {
-    throw new DomainError('NOT_FOUND', `Ticket ${ticketId} not found.`);
+    throw new AppError('NOT_FOUND', `Ticket ${ticketId} not found.`);
   }
 
   const root = await Ticket.findOne({ where: { taskId: ticket.taskId, parentId: null } });
   if (root?.status === 'completed') {
-    throw new DomainError('TICKET_COMPLETED', 'Completed tasks are permanently read-only.');
+    throw new AppError('TICKET_COMPLETED', 'Completed tasks are permanently read-only.');
   }
 
   const sequelize = getTicketingSequelize();

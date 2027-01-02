@@ -1,7 +1,7 @@
-# Minilec Chatbot — `@aw-utils/ticketing` Integration Implementation Plan
+# Minilec Chatbot — `@aw-utils/ticketing-engine` Integration Implementation Plan
 
 **Target Repo:** `minilec-chatbot-backend`  
-**Ticketing Target:** `ticketing-backend` / `@aw-utils/ticketing`  
+**Ticketing Target:** `ticketing-backend` / `@aw-utils/ticketing-engine`  
 **Goal:** Replace external **Jira** with our own ticketing system for selected tenants (`provider = 'AW_TICKETING'`) with **zero changes to `ticketing-engine`** and **minimal changes to `minilec-chatbot-backend`**.
 
 ---

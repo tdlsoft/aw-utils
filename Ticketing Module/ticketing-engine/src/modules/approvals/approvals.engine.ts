@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { DomainError } from '../../errors/domain-error';
+import { AppError } from '../../errors/app-error';
 import { getTicketingSequelize } from '../../init';
 import { Task, Ticket, TicketApproval } from '../../models';
 import { DecideApprovalInput, TicketingContext } from '../../types';
@@ -15,18 +15,18 @@ export async function decideApproval(
 ): Promise<TicketApproval> {
   const approval = await TicketApproval.findByPk(approvalId);
   if (!approval || approval.state !== 'pending') {
-    throw new DomainError('NOT_FOUND', `Pending approval ${approvalId} not found.`);
+    throw new AppError('NOT_FOUND', `Pending approval ${approvalId} not found.`);
   }
 
   const item = await Ticket.findOne({ where: { id: approval.itemId, tenantId: ctx.tenantId } });
   if (!item) {
-    throw new DomainError('NOT_FOUND', `Ticket for approval ${approvalId} not found.`);
+    throw new AppError('NOT_FOUND', `Ticket for approval ${approvalId} not found.`);
   }
   if (item.approverRole && !ctx.actor.roles.includes(item.approverRole)) {
-    throw new DomainError('FORBIDDEN', `Role '${item.approverRole}' is required to decide this approval.`);
+    throw new AppError('FORBIDDEN', `Role '${item.approverRole}' is required to decide this approval.`);
   }
   if (input.decision === 'reject' && !input.comment?.trim()) {
-    throw new DomainError('INVALID_INPUT', 'A comment is required when rejecting an approval.');
+    throw new AppError('INVALID_INPUT', 'A comment is required when rejecting an approval.');
   }
 
   const sequelize = getTicketingSequelize();

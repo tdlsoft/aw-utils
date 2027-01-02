@@ -11,7 +11,7 @@ import {
   IsOptional,
   IsString
 } from 'class-validator';
-import { TicketStatus, TransitionAction } from '../../engine';
+import { TicketStatus, TransitionAction } from '@aw-utils/ticketing-engine';
 import { PaginationQueryDto } from '../../common/dto/pagination.dto';
 
 export class TransitionDto {

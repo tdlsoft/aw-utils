@@ -13,7 +13,7 @@ export class CreateTaskDto {
   @IsNotEmpty()
   subjectId!: string;
 
-  @ApiPropertyOptional({ example: 'customer_onboarding_DT_customer_ing' })
+  @ApiPropertyOptional({ example: 'ON-DT' })
   @IsOptional()
   @IsString()
   templateCode?: string;

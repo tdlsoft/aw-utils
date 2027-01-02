@@ -4,7 +4,7 @@
  * Endpoints tested: /health/*, /api/v1/template-library*, /api/v1/templates*, /api/v1/tasks*,
  *                   /api/v1/tickets*, /api/v1/approvals*, /api/v1/reports*.
  * Strategy: Boots a real NestJS testing application with ValidationPipe, GlobalExceptionFilter,
- *           ResponseEnvelopeInterceptor, JwtAuthGuard, and PermissionsGuard, mocking @aw-utils/ticketing
+ *           ResponseEnvelopeInterceptor, JwtAuthGuard, and PermissionsGuard, mocking @aw-utils/ticketing-engine
  *           and Sequelize health ping to verify HTTP contracts, auth, RBAC, and envelopes without DB dependency.
  */
 
@@ -30,6 +30,13 @@ import { TasksService } from '../src/modules/tasks/tasks.service';
 import { TicketsService } from '../src/modules/tickets/tickets.service';
 import { ApprovalsService } from '../src/modules/approvals/approvals.service';
 import { ReportsService } from '../src/modules/reports/reports.service';
+
+// The database is mocked, so skip the startup migrations.
+jest.mock('@aw-utils/ticketing-engine', () => ({
+  ...jest.requireActual('@aw-utils/ticketing-engine'),
+  initTicketing: jest.fn()
+}));
+jest.mock('../src/database/seed-migrator', () => ({ runSeedMigrations: jest.fn() }));
 
 describe('ticketing-backend REST API Endpoints (Supertest)', () => {
   let app: INestApplication;

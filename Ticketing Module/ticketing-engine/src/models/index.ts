@@ -1,18 +1,18 @@
 import { addOptions, Sequelize } from 'sequelize-typescript';
 import {
-  TaskTemplateDependency,
   TemplateLibrary,
-  TemplateLibraryDependency,
   TemplateLibraryItem,
+  TemplateLibraryDependency,
   TenantTaskTemplate,
-  TenantTaskTemplateItem
+  TenantTaskTemplateItem,
+  TaskTemplateDependency
 } from './template-models';
 import {
   Task,
   Ticket,
-  TicketActivity,
+  TicketDependency,
   TicketApproval,
-  TicketDependency
+  TicketActivity
 } from './runtime-models';
 
 export const ALL_TICKETING_MODELS = [
